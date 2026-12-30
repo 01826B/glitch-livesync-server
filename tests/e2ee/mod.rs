@@ -1,6 +1,7 @@
 use super::*;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use ring::signature::{Ed25519KeyPair, KeyPair};
+mod known;
 mod reset;
 mod reset_passkey;
 

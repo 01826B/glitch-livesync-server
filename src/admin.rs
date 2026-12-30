@@ -4,7 +4,7 @@ use crate::{
     engine::{Batch, Error, Result},
     protocol::EntityKey,
     server::{Context, Server, json_response},
-    sync::{check_epoch, clock},
+    sync::clock_at,
 };
 use axum::response::Response;
 use chrono::{DateTime, Duration, DurationRound, Utc};
@@ -129,13 +129,12 @@ impl Server {
         .normalized(true)
         .ok_or(Error::Protocol(400, "invalid_request"))?;
         let mut tx = self.lock(&p, false).await?;
-        check_epoch(&mut tx, &p.account, &b.library_epoch).await?;
+        let mut c = clock_at(&mut tx, &p.account, &b.library_epoch).await?;
         let mut batch = Batch::new(&mut tx, &p.account, &p.device, &[], true).await?;
         let Some(work) = batch.load(&mut tx, &key).await? else {
             return Ok(json_response(200, json!({"ok":true,"removed":0})));
         };
-        let mut c = clock(&mut tx, &p.account).await?;
-        let removed:i64=sqlx::query_scalar("WITH targets AS MATERIALIZED (SELECT id FROM sync_entities WHERE account_id=$1 AND (id=$2 OR (state#>>'{entity,kind}'='chapter' AND state#>>'{entity,source_key}'=$3 AND state#>>'{entity,work_url}'=$4))), entities AS (DELETE FROM sync_entities WHERE account_id=$1 AND id IN (SELECT id FROM targets) RETURNING id) SELECT count(*) FROM entities").bind(&p.account).bind(work.id).bind(work.entity.source_key).bind(work.entity.url).fetch_one(&mut *tx).await?;
+        let removed:i64=sqlx::query_scalar("WITH targets AS MATERIALIZED (SELECT id FROM sync_entities WHERE account_id=$1 AND (id=$2 OR (state#>>'{entity,kind}'='chapter' AND state#>>'{entity,source_key}'=$3 AND state#>>'{entity,work_url}'=$4))), entities AS (DELETE FROM sync_entities WHERE account_id=$1 AND id IN (SELECT id FROM targets) RETURNING id) SELECT count(*) FROM entities").bind(&p.account).bind(&work.id).bind(&work.entity.source_key).bind(&work.entity.url).fetch_one(&mut *tx).await?;
         c.advance()?;
         sqlx::query("UPDATE sync_accounts SET revision=$2,floor=$2 WHERE account_id=$1")
             .bind(&p.account)

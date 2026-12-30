@@ -2,13 +2,17 @@ use crate::{
     engine::{Batch, Error, Result},
     protocol::{Clock, digest, go_json, integer},
     server::{Context, Server},
-    sync::{SyncRequest, check_epoch, clock, respond},
+    settings::{EntryRole, entry_role},
+    sync::{SyncRequest, clock_at, library_clock, respond, respond_states},
 };
 use axum::response::Response;
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use sqlx::Row;
-use std::collections::{BTreeMap, HashSet};
+use std::{
+    borrow::Cow,
+    collections::{BTreeMap, HashSet},
+};
 
 fn cursor(account: &str, c: &Clock, raw: &str) -> Result<i64> {
     if raw.is_empty() {
@@ -18,7 +22,8 @@ fn cursor(account: &str, c: &Clock, raw: &str) -> Result<i64> {
         .verify(account, "cursor-v3", raw)
         .as_deref()
         .and_then(integer)
-        .ok_or(Error::Protocol(400, "invalid_cursor"))?;
+        .ok_or(Error::Protocol(400, "invalid_cursor"))?
+        & !crate::protocol::PARTIAL;
     if n < c.floor || n > c.revision {
         return Err(Error::Protocol(410, "cursor_expired"));
     }
@@ -34,6 +39,14 @@ struct Pull {
 #[serde(default, deny_unknown_fields)]
 struct Snapshot {
     page: String,
+    #[serde(deserialize_with = "crate::protocol::present")]
+    kinds: Option<Vec<String>>,
+}
+const KINDS: [&str; 4] = ["category", "chapter", "settings", "work"];
+fn valid_kinds(kinds: &[String]) -> bool {
+    !kinds.is_empty()
+        && kinds.iter().all(|kind| KINDS.contains(&kind.as_str()))
+        && kinds.iter().collect::<HashSet<_>>().len() == kinds.len()
 }
 impl Server {
     pub async fn push_v3(&self, ctx: &mut Context) -> Result<Response> {
@@ -113,8 +126,7 @@ impl Server {
         }
         let hash = digest(go_json(&body)?);
         let mut tx = self.lock(&p, false).await?;
-        check_epoch(&mut tx, &p.account, &body.library_epoch).await?;
-        let mut c = clock(&mut tx, &p.account).await?;
+        let mut c = clock_at(&mut tx, &p.account, &body.library_epoch).await?;
         if let Some(r) = sqlx::query(
             "SELECT sequence,id,digest,receipt FROM sync_receipts_v3 WHERE device_id=$1",
         )
@@ -140,9 +152,14 @@ impl Server {
                         }
                     }
                 }
-                let raw = go_json(&receipt)?;
                 ctx.log("replay", 1);
-                let (_, encoded) = receipt_bytes(&mut tx, &p.account, raw, true).await?;
+                let (mut receipt, states) =
+                    receipt_states(&mut tx, &p.account, &go_json(&receipt)?).await?;
+                let mut encoded = with_items(&receipt, "states", &encode(&states)?)?;
+                if encoded.len() > 8 << 20 {
+                    receipt["resnapshot"] = json!(true);
+                    encoded = go_json(&receipt)?;
+                }
                 tx.commit().await?;
                 return respond(ctx, encoded);
             }
@@ -170,8 +187,8 @@ impl Server {
             if !ack.reason.is_empty() {
                 item["reason"] = json!(ack.reason);
             }
-            if let Some(state) = ack.state {
-                item["state_id"] = json!(state.id);
+            if let Some(id) = ack.state_id {
+                item["state_id"] = json!(id);
             }
             acks.push(item);
             tokio::task::coop::consume_budget().await;
@@ -190,38 +207,41 @@ impl Server {
         }
         let raw = go_json(&receipt)?;
         let packed = crate::storage::pack(&raw).map_err(|_| Error::Protocol(503, "unavailable"))?;
-        sqlx::query("INSERT INTO sync_receipts_v3 VALUES($1,$2,$3,$4,$5) ON CONFLICT(device_id) DO UPDATE SET sequence=excluded.sequence,id=excluded.id,digest=excluded.digest,receipt=excluded.receipt").bind(&p.device).bind(sequence).bind(&body.id).bind(hash).bind(packed).execute(&mut *tx).await?;
-        if c.revision != before {
-            sqlx::query("UPDATE sync_accounts SET revision=$2 WHERE account_id=$1")
-                .bind(&p.account)
-                .bind(c.revision)
-                .execute(&mut *tx)
-                .await?;
+        sqlx::query("WITH receipt AS (INSERT INTO sync_receipts_v3 VALUES($1,$2,$3,$4,$5) ON CONFLICT(device_id) DO UPDATE SET sequence=excluded.sequence,id=excluded.id,digest=excluded.digest,receipt=excluded.receipt) UPDATE sync_accounts SET revision=$7 WHERE account_id=$6 AND revision<>$7").bind(&p.device).bind(sequence).bind(&body.id).bind(hash).bind(packed).bind(&p.account).bind(c.revision).execute(&mut *tx).await?;
+        let (response, states) = receipt_states(&mut tx, &p.account, &raw).await?;
+        let full = encode(&states)?;
+        let mut encoded = with_items(&response, "states", &full)?;
+        if encoded.len() > 8 << 20 {
+            return Err(Error::Protocol(413, "batch_too_large"));
         }
-        let (mut response, mut encoded) = receipt_bytes(&mut tx, &p.account, raw, false).await?;
-        let states = response["states"]
-            .as_array()
-            .map(Vec::as_slice)
-            .unwrap_or_default();
-        let data = if encoded.len() <= 128 << 10 && c.revision != before {
-            live_data(&p.account, &c, before, &body.library_epoch, states)?
-        } else {
-            None
-        };
+        let changed: Vec<&Value> = states.iter().collect();
+        let raw: Vec<&[u8]> = full.iter().map(Vec::as_slice).collect();
+        let mut data = None;
+        if c.revision != before {
+            data = live_data(
+                &p.account,
+                &c,
+                before,
+                &body.library_epoch,
+                &changed,
+                &raw,
+                encoded.len() <= LIVE_LIMIT,
+            )?;
+        }
         if ctx.feature("compact_receipt_v1")
             && from == before
-            && response["acks"]
-                .as_array()
-                .is_some_and(|acks| acks.iter().all(|a| a["status"] == "accepted"))
+            && status_counts.keys().all(|status| status == "accepted")
         {
-            response["states"] = json!(
-                states
-                    .iter()
-                    .cloned()
-                    .map(|state| progress_delta(state, before))
-                    .collect::<Vec<_>>()
-            );
-            encoded = go_json(&response)?;
+            let short = if ctx.feature("field_delta_v1") {
+                Short::Fields
+            } else {
+                Short::Progress
+            };
+            encoded = with_items(
+                &response,
+                "states",
+                &shorten(&changed, &raw, short, before)?,
+            )?;
         }
         tx.commit().await?;
         if c.revision != before {
@@ -259,8 +279,7 @@ impl Server {
             }
         }
         let mut tx = self.lock(&p, false).await?;
-        check_epoch(&mut tx, &p.account, &body.library_epoch).await?;
-        let c = clock(&mut tx, &p.account).await?;
+        let c = clock_at(&mut tx, &p.account, &body.library_epoch).await?;
         let from = cursor(&p.account, &c, &body.cursor)?;
         let rows=sqlx::query("SELECT state FROM sync_entities WHERE account_id=$1 AND (state->>'revision')::bigint>$2 ORDER BY (state->>'revision')::bigint LIMIT 1001").bind(&p.account).bind(from).fetch_all(&mut *tx).await?;
         let mut items = Vec::new();
@@ -269,14 +288,19 @@ impl Server {
         let mut more = false;
         let mut hidden_count = 0u32;
         let lenient = ctx.lenient();
+        let short = if Clock::is_complete(&body.cursor) {
+            Short::of(ctx)
+        } else {
+            Short::Whole
+        };
         for (i, row) in rows.into_iter().enumerate() {
             let mut state: Value = row.try_get("state")?;
             crate::e2ee::redact_legacy(&mut state);
-            if ctx.feature("progress_delta_v1") {
-                state = progress_delta(state, from);
+            if let Some(short) = short.state(&state, from) {
+                state = short;
             }
-            let len = go_json(&state)?.len();
-            if i == 1000 || (!items.is_empty() && size + len > 2 << 20) {
+            let raw = go_json(&state)?;
+            if i == 1000 || (!items.is_empty() && size + raw.len() > 2 << 20) {
                 more = true;
                 break;
             }
@@ -286,8 +310,8 @@ impl Server {
                 hidden_count += 1;
                 continue;
             }
-            size += len;
-            items.push(state);
+            size += raw.len();
+            items.push(raw);
         }
         if !more {
             next = c.revision;
@@ -305,25 +329,41 @@ impl Server {
     pub async fn snapshot_v3(&self, ctx: &mut Context) -> Result<Response> {
         let p = self.authenticate(ctx).await?;
         let body: Snapshot = ctx.decode(8192, false).await?;
+        if let Some(kinds) = &body.kinds
+            && (!body.page.is_empty() || !valid_kinds(kinds))
+        {
+            return Err(Error::Protocol(400, "invalid_request"));
+        }
         let mut tx = self.lock(&p, true).await?;
-        let c = clock(&mut tx, &p.account).await?;
-        let (anchor, after, expires) = if body.page.is_empty() {
+        let (c, epoch) = library_clock(&mut tx, &p.account).await?;
+        let (anchor, after, expires, kinds) = if body.page.is_empty() {
             (
                 c.revision,
                 String::new(),
                 chrono::Utc::now().timestamp() + 1800,
+                body.kinds,
             )
+        } else if let Some(raw) = c.verify(&p.account, "page-v3", &body.page) {
+            let (anchor, after, expires) = serde_json::from_str::<(i64, String, i64)>(&raw)
+                .map_err(|_| Error::Protocol(400, "invalid_page"))?;
+            (anchor, after, expires, None)
         } else {
             let raw = c
-                .verify(&p.account, "page-v3", &body.page)
+                .verify(&p.account, "page-kinds-v3", &body.page)
                 .ok_or(Error::Protocol(400, "invalid_page"))?;
-            serde_json::from_str::<(i64, String, i64)>(&raw)
-                .map_err(|_| Error::Protocol(400, "invalid_page"))?
+            let (anchor, after, expires, kinds) =
+                serde_json::from_str::<(i64, String, i64, Vec<String>)>(&raw)
+                    .map_err(|_| Error::Protocol(400, "invalid_page"))?;
+            (anchor, after, expires, Some(kinds))
         };
         if expires < chrono::Utc::now().timestamp() || anchor < c.floor || anchor > c.revision {
             return Err(Error::Protocol(410, "snapshot_expired"));
         }
-        let rows=sqlx::query("SELECT id,state FROM sync_entities WHERE account_id=$1 AND id>$2 ORDER BY id LIMIT 1001").bind(&p.account).bind(&after).fetch_all(&mut *tx).await?;
+        let rows = if let Some(kinds) = &kinds {
+            sqlx::query("SELECT id,state FROM sync_entities WHERE account_id=$1 AND id>$2 AND state#>>'{entity,kind}'=ANY($3) ORDER BY id LIMIT 1001").bind(&p.account).bind(&after).bind(kinds).fetch_all(&mut *tx).await?
+        } else {
+            sqlx::query("SELECT id,state FROM sync_entities WHERE account_id=$1 AND id>$2 ORDER BY id LIMIT 1001").bind(&p.account).bind(&after).fetch_all(&mut *tx).await?
+        };
         let mut items = Vec::new();
         let mut size = 0;
         let mut last = after;
@@ -332,8 +372,8 @@ impl Server {
         for (i, row) in rows.into_iter().enumerate() {
             let mut state: Value = row.try_get("state")?;
             crate::e2ee::redact_legacy(&mut state);
-            let len = go_json(&state)?.len();
-            if i == 1000 || (!items.is_empty() && size + len > 2 << 20) {
+            let raw = go_json(&state)?;
+            if i == 1000 || (!items.is_empty() && size + raw.len() > 2 << 20) {
                 more = true;
                 break;
             }
@@ -341,34 +381,36 @@ impl Server {
             if !lenient && hidden(&state) {
                 continue;
             }
-            size += len;
-            items.push(state);
+            size += raw.len();
+            items.push(raw);
         }
-        let epoch: String =
-            sqlx::query_scalar("SELECT library_epoch FROM sync_accounts WHERE account_id=$1")
-                .bind(&p.account)
-                .fetch_one(&mut *tx)
-                .await?;
         let sequence: Option<i64> =
             sqlx::query_scalar("SELECT sequence FROM sync_receipts_v3 WHERE device_id=$1")
                 .bind(&p.device)
                 .fetch_optional(&mut *tx)
                 .await?;
         tx.commit().await?;
-        let page = if more {
-            c.sign(
+        let page = match (&kinds, more) {
+            (_, false) => String::new(),
+            (None, true) => c.sign(
                 &p.account,
                 "page-v3",
                 &serde_json::to_string(&(anchor, last, expires))?,
-            )
-        } else {
-            String::new()
+            ),
+            (Some(kinds), true) => c.sign(
+                &p.account,
+                "page-kinds-v3",
+                &serde_json::to_string(&(anchor, last, expires, kinds))?,
+            ),
         };
-        let next = if more {
+        let next = if more || kinds.is_some() {
             String::new()
         } else {
             c.cursor_at(&p.account, anchor)
         };
+        if let Some(kinds) = &kinds {
+            ctx.log("kinds", kinds.join(","));
+        }
         if !body.page.is_empty() {
             ctx.log("paged", 1);
         }
@@ -376,25 +418,60 @@ impl Server {
         if !more {
             ctx.log("last", 1);
         }
-        respond(
+        respond_states(
             ctx,
-            go_json(
-                &json!({"items":items,"next_page":page,"cursor":next,"library_epoch":epoch,"sequence":sequence.unwrap_or(0).to_string()}),
+            with_items(
+                &json!({"items":[],"next_page":page,"cursor":next,"library_epoch":epoch,"sequence":sequence.unwrap_or(0).to_string()}),
+                "items",
+                &items,
             )?,
         )
     }
 }
 
+const LIVE_LIMIT: usize = 128 << 10;
 const ACK: &str = "UPDATE devices SET sync_epoch=$3,sync_ack=CASE WHEN sync_epoch=$3 THEN GREATEST(sync_ack,$4) ELSE $4 END WHERE account_id=$1 AND id=$2 AND (sync_epoch IS DISTINCT FROM $3 OR sync_ack<$4)";
 
-fn progress_delta(mut state: Value, from: i64) -> Value {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Short {
+    Whole,
+    Progress,
+    Fields,
+}
+impl Short {
+    pub(crate) fn of(ctx: &Context) -> Self {
+        if ctx.feature("field_delta_v1") {
+            Self::Fields
+        } else if ctx.feature("progress_delta_v1") {
+            Self::Progress
+        } else {
+            Self::Whole
+        }
+    }
+    fn state(self, state: &Value, from: i64) -> Option<Value> {
+        let fields = match self {
+            Self::Whole => return None,
+            Self::Progress => changed_progress(state, from)?,
+            Self::Fields => changed_fields(state, from)?,
+        };
+        let mut short: Map<String, Value> = state
+            .as_object()?
+            .iter()
+            .filter(|(name, _)| *name != "fields")
+            .map(|(name, value)| (name.clone(), value.clone()))
+            .collect();
+        short.insert("fields".into(), Value::Object(fields));
+        short.insert("delta".into(), json!(true));
+        Some(Value::Object(short))
+    }
+}
+
+fn changed_progress(state: &Value, from: i64) -> Option<Map<String, Value>> {
     let revision = |v: &Value| v.as_str().and_then(integer).unwrap_or(0);
     if state["deleted"] != false || revision(&state["lifecycle_revision"]) > from {
-        return state;
+        return None;
     }
-    let Some(fields) = state["fields"].as_object() else {
-        return state;
-    };
+    let fields = state["fields"].as_object()?;
     let changed = |field: &Value| {
         revision(&field["revision"]) > from
             || field["candidates"].as_object().is_some_and(|candidates| {
@@ -409,12 +486,90 @@ fn progress_delta(mut state: Value, from: i64) -> Value {
             .iter()
             .any(|(name, field)| name != "progress" && changed(field))
     {
-        return state;
+        return None;
     }
-    let progress = state["fields"]["progress"].clone();
-    state["fields"] = json!({"progress":progress});
-    state["delta"] = json!(true);
-    state
+    Some(Map::from_iter([(
+        "progress".into(),
+        fields["progress"].clone(),
+    )]))
+}
+
+fn changed_fields(state: &Value, from: i64) -> Option<Map<String, Value>> {
+    let revision = |v: &Value| v["revision"].as_str().and_then(integer);
+    let lifecycle = state["lifecycle_revision"].as_str().and_then(integer)?;
+    if state["deleted"] != false || lifecycle > from || revision(state)? <= from {
+        return None;
+    }
+    let fields = state["fields"].as_object()?;
+    let settings = state["entity"]["kind"] == "settings";
+    let mut changed = Map::new();
+    for (name, field) in fields {
+        let own = revision(field)?;
+        let mut newer = own > from;
+        for candidate in field["candidates"].as_object().into_iter().flatten() {
+            newer |= revision(candidate.1)? > from;
+        }
+        if settings {
+            match entry_role(name) {
+                EntryRole::Map if newer => return None,
+                EntryRole::PartOf(map) => {
+                    newer |= fields
+                        .get(&map)
+                        .is_some_and(|map| revision(map) == Some(own));
+                }
+                _ => {}
+            }
+        }
+        if newer {
+            changed.insert(name.clone(), field.clone());
+        }
+    }
+    (!changed.is_empty() && changed.len() < fields.len()).then_some(changed)
+}
+
+fn encode(states: &[Value]) -> Result<Vec<Vec<u8>>> {
+    Ok(states
+        .iter()
+        .map(go_json)
+        .collect::<std::result::Result<_, _>>()?)
+}
+
+fn shorten<'a>(
+    states: &[&Value],
+    full: &[&'a [u8]],
+    short: Short,
+    from: i64,
+) -> Result<Vec<Cow<'a, [u8]>>> {
+    states
+        .iter()
+        .zip(full)
+        .map(|(state, raw)| match short.state(state, from) {
+            Some(state) => Ok(go_json(&state)?.into()),
+            None => Ok((*raw).into()),
+        })
+        .collect()
+}
+
+fn with_items(envelope: &Value, name: &str, items: &[impl AsRef<[u8]>]) -> Result<Vec<u8>> {
+    let head = go_json(envelope)?;
+    let marker = format!("\"{name}\":[]");
+    let at = head
+        .windows(marker.len())
+        .position(|part| part == marker.as_bytes())
+        .ok_or(Error::Protocol(503, "unavailable"))?
+        + marker.len()
+        - 1;
+    let size: usize = items.iter().map(|item| item.as_ref().len() + 1).sum();
+    let mut raw = Vec::with_capacity(head.len() + size);
+    raw.extend_from_slice(&head[..at]);
+    for (i, item) in items.iter().enumerate() {
+        if i > 0 {
+            raw.push(b',');
+        }
+        raw.extend_from_slice(item.as_ref());
+    }
+    raw.extend_from_slice(&head[at..]);
+    Ok(raw)
 }
 
 fn live_data(
@@ -422,36 +577,47 @@ fn live_data(
     c: &Clock,
     before: i64,
     library_epoch: &str,
-    states: &[Value],
+    states: &[&Value],
+    full: &[&[u8]],
+    small: bool,
 ) -> Result<Option<std::sync::Arc<crate::server::LiveData>>> {
-    let changed: Vec<Value> = states
-        .iter()
-        .filter(|state| state["revision"].as_str().and_then(integer).unwrap_or(0) > before)
-        .cloned()
-        .collect();
+    let mut changed = Vec::new();
+    let mut raw = Vec::new();
+    for (state, encoded) in states.iter().zip(full) {
+        if state["revision"].as_str().and_then(integer).unwrap_or(0) > before {
+            changed.push(*state);
+            raw.push(*encoded);
+        }
+    }
     if changed.is_empty() {
         return Ok(None);
     }
-    let hidden = changed.iter().any(hidden);
-    let mut frame = json!({"type":"changed", "from_cursor":c.cursor_at(account,before), "cursor":c.cursor_v3(account), "library_epoch":library_epoch, "changes":changed});
-    let full = go_json(&frame)?;
-    if full.len() > 128 << 10 {
-        return Ok(None);
-    }
-    frame["changes"] = json!(
-        changed
-            .into_iter()
-            .map(|state| progress_delta(state, before))
-            .collect::<Vec<_>>()
-    );
-    let delta = go_json(&frame)?;
-    if delta.len() > 128 << 10 {
-        return Ok(None);
+    let frame = json!({"type":"changed", "from_cursor":c.cursor_at(account,before), "cursor":c.cursor_v3(account), "library_epoch":library_epoch, "changes":[]});
+    let encoded = |items: &[Cow<[u8]>]| -> Result<Option<String>> {
+        if items.iter().map(|item| item.len()).sum::<usize>() > LIVE_LIMIT {
+            return Ok(None);
+        }
+        let raw = with_items(&frame, "changes", items)?;
+        if raw.len() > LIVE_LIMIT {
+            return Ok(None);
+        }
+        Ok(Some(
+            String::from_utf8(raw).map_err(|_| Error::Protocol(503, "unavailable"))?,
+        ))
+    };
+    let (mut whole, mut progress) = (None, None);
+    if small {
+        whole = encoded(&shorten(&changed, &raw, Short::Whole, before)?)?;
+        progress = encoded(&shorten(&changed, &raw, Short::Progress, before)?)?;
+        if whole.is_none() || progress.is_none() {
+            (whole, progress) = (None, None);
+        }
     }
     Ok(Some(std::sync::Arc::new(crate::server::LiveData {
-        full: String::from_utf8(full).map_err(|_| Error::Protocol(503, "unavailable"))?,
-        delta: String::from_utf8(delta).map_err(|_| Error::Protocol(503, "unavailable"))?,
-        hidden,
+        full: whole,
+        progress,
+        fields: encoded(&shorten(&changed, &raw, Short::Fields, before)?)?,
+        hidden: changed.iter().any(|state| hidden(state)),
     })))
 }
 
@@ -462,7 +628,7 @@ fn pull_response(
     c: &Clock,
     from: i64,
     next: i64,
-    items: Vec<Value>,
+    items: Vec<Vec<u8>>,
     more: bool,
     hidden_count: u32,
 ) -> Result<Response> {
@@ -477,9 +643,18 @@ fn pull_response(
     }
     ctx.silent = items.is_empty() && !more;
     ctx.cursor_rev = next.to_string();
-    respond(
+    let cursor = if more {
+        c.partial_cursor(account, next)
+    } else {
+        c.cursor_at(account, next)
+    };
+    respond_states(
         ctx,
-        go_json(&json!({"changes":items,"next_cursor":c.cursor_at(account,next),"has_more":more}))?,
+        with_items(
+            &json!({"changes":[],"next_cursor":cursor,"has_more":more}),
+            "changes",
+            &items,
+        )?,
     )
 }
 
@@ -488,39 +663,31 @@ pub(crate) fn hidden(state: &Value) -> bool {
         .is_ok_and(|key| key.opaque())
 }
 
-async fn receipt_bytes(
+async fn receipt_states(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     account: &str,
-    raw: Vec<u8>,
-    replay: bool,
-) -> Result<(Value, Vec<u8>)> {
-    let mut receipt: Value = serde_json::from_slice(&raw)?;
+    raw: &[u8],
+) -> Result<(Value, Vec<Value>)> {
+    let mut receipt: Value = serde_json::from_slice(raw)?;
     let ids: Vec<&str> = receipt["acks"]
         .as_array()
         .into_iter()
         .flatten()
         .filter_map(|a| a["state_id"].as_str())
         .collect();
-    let states: Vec<Value> = sqlx::query_scalar(
+    let mut states: Vec<Value> = sqlx::query_scalar(
         "SELECT state FROM sync_entities WHERE account_id=$1 AND id=ANY($2) ORDER BY id",
     )
     .bind(account)
     .bind(&ids)
     .fetch_all(&mut **tx)
     .await?;
-    receipt["states"] = json!(states);
+    receipt["states"] = json!([]);
     crate::e2ee::redact_legacy(&mut receipt);
-    let encoded = go_json(&receipt)?;
-    if encoded.len() > 8 << 20 {
-        if !replay {
-            return Err(Error::Protocol(413, "batch_too_large"));
-        }
-        receipt["states"] = json!([]);
-        receipt["resnapshot"] = json!(true);
-        let encoded = go_json(&receipt)?;
-        return Ok((receipt, encoded));
+    for state in &mut states {
+        crate::e2ee::redact_legacy(state);
     }
-    Ok((receipt, encoded))
+    Ok((receipt, states))
 }
 
 pub async fn retire_legacy(db: &sqlx::PgPool) -> Result<()> {
@@ -579,10 +746,83 @@ mod performance_tests {
         for vector in vectors {
             let from = integer(vector["from_revision"].as_str().unwrap()).unwrap();
             assert_eq!(
-                progress_delta(vector["state"].clone(), from),
+                Short::Progress
+                    .state(&vector["state"], from)
+                    .unwrap_or_else(|| vector["state"].clone()),
                 vector["wire"],
                 "{}",
                 vector["name"]
+            );
+        }
+    }
+    #[test]
+    fn changed_fields_are_sent_only_when_nothing_can_be_missing() {
+        let state = json!({"id":"a","entity":{"kind":"chapter"},"revision":"9","lifecycle_revision":"2","deleted":false,"fields":{
+            "bookmark":{"revision":"8","value":true},
+            "metadata":{"revision":"3","value":{}},
+            "progress":{"revision":"4","value":{},"candidates":{"device":{"revision":"9","device_seq":"1","value":{}}}}}});
+        let names = |state: &Value, from| {
+            Short::Fields.state(state, from).map(|short| {
+                assert_eq!(short["delta"], true);
+                assert_eq!(short["revision"], state["revision"]);
+                let fields = short["fields"].as_object().unwrap();
+                assert!(fields.iter().all(|(k, v)| state["fields"][k] == *v));
+                fields.keys().cloned().collect::<Vec<_>>().join(",")
+            })
+        };
+        assert_eq!(names(&state, 5).unwrap(), "bookmark,progress");
+        assert_eq!(names(&state, 8).unwrap(), "progress");
+        assert_eq!(names(&state, 9), None);
+        assert_eq!(names(&state, 2), None);
+        assert_eq!(names(&state, 1), None);
+        for (pointer, value) in [
+            ("/deleted", json!(true)),
+            ("/lifecycle_revision", json!("6")),
+            ("/lifecycle_revision", json!(null)),
+            ("/fields/metadata/revision", json!("x")),
+            ("/fields/progress/candidates/device/revision", json!(null)),
+        ] {
+            let mut state = state.clone();
+            *state.pointer_mut(pointer).unwrap() = value;
+            assert_eq!(names(&state, 5), None, "{pointer}");
+        }
+        let settings = |map: &str| {
+            json!({"entity":{"kind":"settings"},"revision":"9","lifecycle_revision":"1","deleted":false,"fields":{
+                "preference.client.a":{"revision":"9","value":{}},
+                "preference.client.b":{"revision":"2","value":{}},
+                "preference.extension_exit":{"revision":map,"value":{}},
+                "preference.extension_exit.1":{"revision":"3","value":{}},
+                "preference.extension_exit.2":{"revision":"2","value":{}}}})
+        };
+        assert_eq!(
+            names(&settings("3"), 5).unwrap(),
+            "preference.client.a,preference.extension_exit.1"
+        );
+        assert_eq!(names(&settings("6"), 5), None);
+    }
+    fn live(c: &Clock, before: i64, epoch: &str, states: &[Value]) -> Option<Value> {
+        let full = encode(states).unwrap();
+        let states: Vec<&Value> = states.iter().collect();
+        let full: Vec<&[u8]> = full.iter().map(Vec::as_slice).collect();
+        live_data("account", c, before, epoch, &states, &full, true)
+            .unwrap()
+            .and_then(|data| data.progress.clone())
+            .map(|raw| serde_json::from_str(&raw).unwrap())
+    }
+    #[test]
+    fn items_are_spliced_into_the_same_bytes() {
+        for items in [
+            vec![],
+            vec![json!({"b":"<&>\u{2028}","a":[1,2.5]})],
+            vec![json!({"name":"\"items\":[]"}), json!(null), json!([])],
+        ] {
+            let whole =
+                json!({"cursor":"C","items":items,"next_page":"\"items\":[]","sequence":"0"});
+            let mut envelope = whole.clone();
+            envelope["items"] = json!([]);
+            assert_eq!(
+                with_items(&envelope, "items", &encode(&items).unwrap()).unwrap(),
+                go_json(&whole).unwrap()
             );
         }
     }
@@ -596,21 +836,14 @@ mod performance_tests {
         };
         let vectors: Vec<Value> =
             serde_json::from_str(include_str!("../tests/performance-vectors.json")).unwrap();
-        assert!(
-            live_data("account", &c, 11, "", &[vectors[0]["state"].clone()])
-                .unwrap()
-                .is_none()
-        );
-        let data = live_data(
-            "account",
+        assert!(live(&c, 11, "", &[vectors[0]["state"].clone()]).is_none());
+        let frame = live(
             &c,
             10,
             "library",
             &[vectors[0]["base"].clone(), vectors[0]["state"].clone()],
         )
-        .unwrap()
         .unwrap();
-        let frame: Value = serde_json::from_str(&data.delta).unwrap();
         assert_eq!(frame["changes"], json!([vectors[0]["wire"]]));
         assert_eq!(frame["library_epoch"], "library");
         assert_eq!(
@@ -623,6 +856,6 @@ mod performance_tests {
         );
         let mut huge = vectors[0]["state"].clone();
         huge["fields"]["large"] = json!({"revision":"11","value":"x".repeat(128 << 10)});
-        assert!(live_data("account", &c, 10, "", &[huge]).unwrap().is_none());
+        assert!(live(&c, 10, "", &[huge]).is_none());
     }
 }

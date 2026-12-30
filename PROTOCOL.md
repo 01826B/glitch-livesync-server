@@ -80,10 +80,12 @@
 | `device_keys`, `device_names` | `device-key`, `devices/current` |
 | `login_id` | 이메일이 아닌 아이디 |
 | `passkeys` | 패스키 |
-| `lenient_identity`, `progress_delta_v1`, `compact_receipt_v1`, `ws_changes_v1` | 6절의 선택 기능 |
+| `lenient_identity`, `progress_delta_v1`, `field_delta_v1`, `compact_receipt_v1`, `ws_changes_v1` | 6절의 선택 기능 |
+| `snapshot_kinds_v1` | `snapshot`의 `kinds` |
 | `client_settings`, `setting_entries`, `browse_pins` | `client.*` 설정, 소스별 설정, `browse_pin.*` |
 | `custom_cover` | 작품 필드 `cover` |
 | `e2ee_sas_v1`, `e2ee_fresh_v1` | 둘 다 있어야 7~8절을 쓴다 |
+| `e2ee_state_known_v1` | 7절 `state`의 `known` |
 | `e2ee_reset_v1`, `e2ee_reset_passkey_v1` | 9절 초기화, 패스키 확인 |
 
 나머지 이름은 서버가 받는 설정 묶음을 가리킨다.
@@ -230,6 +232,8 @@
 
 `cursor`는 마지막 페이지에만 있다. 페이지는 첫 요청부터 30분 동안 쓸 수 있고, 지나면 410 `snapshot_expired`다. `library_epoch`은 빈 문자열일 수 있으며 그대로 보낸다.
 
+일부 종류만 받으려면 `{"kinds":["settings"]}`를 보낸다. 값은 `work`, `chapter`, `category`, `settings`이고 빈 배열과 중복은 400 `invalid_request`다. 다음 페이지는 `page`만 보내며 종류는 토큰이 기억한다. 일부만 받은 결과로는 이어서 동기화할 수 없으므로 `cursor`는 모든 페이지에서 빈 문자열이다.
+
 ### pull
 
 `{"cursor":"CURSOR","library_epoch":"EPOCH"}`
@@ -238,7 +242,7 @@
 {"changes":[],"next_cursor":"CURSOR","has_more":false}
 ```
 
-`changes`는 바뀐 대상의 최신 상태다. `has_more`가 참이면 `next_cursor`로 계속 받는다. 한 번에 최대 1000개, 약 2 MiB다.
+`changes`는 바뀐 대상의 최신 상태다. `has_more`가 참이면 `next_cursor`로 계속 받는다. 한 번에 최대 1000개, 약 2 MiB다. 이어 받는 페이지와 0.7.30 이하 서버의 커서로 받는 첫 `pull`에는 짧은 상태가 없다.
 
 ### push
 
@@ -337,10 +341,15 @@
 |---|---|
 | `lenient_identity` | 엄격한 URL 규칙에 맞지 않는 주소도 주고받는다. 켜지 않으면 그런 작품과 회차는 `snapshot`과 `pull`에서 빠진다 |
 | `progress_delta_v1` | `pull`에서 진행 위치만 바뀐 상태를 짧게 받는다 |
+| `field_delta_v1` | `pull`에서 바뀐 필드만 받는다. `compact_receipt_v1`이나 `ws_changes_v1`과 함께 켜면 `push`의 `states`와 `changed`도 같다. `progress_delta_v1`보다 우선한다 |
 | `compact_receipt_v1` | 보낸 커서가 최신이고 모두 `accepted`일 때 `push`의 `states`를 짧게 받는다 |
-| `ws_changes_v1` | `changed`에 `from_cursor`, `library_epoch`, `changes`를 함께 받는다. 짧은 형식은 `progress_delta_v1`도 켜야 쓴다 |
+| `ws_changes_v1` | `changed`에 `from_cursor`, `library_epoch`, `changes`를 함께 받는다. 짧은 형식은 `progress_delta_v1`이나 `field_delta_v1`도 켜야 쓴다 |
 
 짧은 상태에는 `"delta":true`가 있고 `fields`에는 `progress`만 있다. `id`, `generation`, `work_generation`이 같은 저장된 서버 상태에 `progress`만 바꿔 넣는다. 맞는 상태가 없으면 `progress_delta_v1` 없이 다시 `pull`한다.
+
+`field_delta_v1`의 짧은 상태에는 `progress` 대신 바뀐 필드가 모두 있다. `lifecycle_revision`도 같은 저장된 서버 상태에 받은 필드를 덮어쓰고 나머지는 받은 값을 쓴다. 없는 필드는 바뀌지 않은 것이다. 삭제, 되살리기, 세대 변경처럼 차이만으로 맞출 수 없으면 전체 상태가 온다. 맞는 상태가 없으면 이 기능 없이 같은 커서로 다시 `pull`한다. 같은 `push`를 다시 보내도 전체 상태를 받는다.
+
+`field_delta_v1`을 처음 켤 때는 이 기능 없이 `has_more`가 거짓이 될 때까지 `pull`한 다음에 켠다.
 
 `changes`는 `from_cursor`가 저장한 커서와 같고 `library_epoch`도 같을 때만 반영한다. `cursor`가 저장한 커서와 같으면 중복이다. 그 밖에는 `pull`한다. 128 KiB를 넘는 변경은 `cursor`만 온다.
 
@@ -377,6 +386,14 @@
 
 - `requests`: 진행 중인 승인 요청. `id`, `generation`, `device_id`, `expires`, `server`, `nonce`와 단계별 본문 `challenge`, `reveal`, `answer`, `confirm`. 아직 없는 단계는 `null`이고, 있는 단계에는 보낸 기기의 `device_id`가 붙는다.
 - `approvals`: 이 기기의 요청에 대한 승인. `id`, `generation`, `public_key`, `box`, `signature`, `device_id`.
+
+이미 확인한 볼트가 있으면 `{"known":{"generation":1,"version":1,"hash":"HASH"}}`를 보낼 수 있다. 세 값이 모두 서버와 같으면 `verify_key`, `vault`, `recovery` 대신 `"unchanged":true`가 온다. 다르면 전체 응답이다. 형식이 틀리면 400 `invalid_e2ee`다.
+
+```text
+HASH = base64url(SHA-256(verify_key + "." + vault + "." + recovery))
+```
+
+세 값은 응답에서 받은 문자열 그대로 쓴다. 번호가 같아도 서버를 백업에서 복원하면 내용이 다를 수 있으므로 `hash`는 뺄 수 없다.
 
 ### commit
 
@@ -519,4 +536,4 @@ reject 서명  = ["e2ee_fresh_v1", account, 보내는 device, "reject", generati
 | 429 | `rate_limited`, `connection_limit`, `busy`, `e2ee_busy` | 기다렸다 다시 |
 | 503 | `busy`, `unavailable`, `passkey_unavailable` | 잠시 뒤 같은 요청을 다시. `passkey_unavailable`은 서버 주소 설정 때문에 패스키를 쓸 수 없다는 뜻이다 |
 
-로그인, 가입, 비밀번호 확인은 15분에 아이디당 20번, IP당 100번까지다. `snapshot`, `pull`, `push` 응답은 `Accept-Encoding: gzip`이면 압축될 수 있다.
+로그인, 가입, 비밀번호 확인은 15분에 아이디당 20번, IP당 100번까지다. `snapshot`, `pull`, `push`, `e2ee-fresh/state` 응답은 `Accept-Encoding: gzip`이면 압축될 수 있다.

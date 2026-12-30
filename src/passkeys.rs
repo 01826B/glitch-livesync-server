@@ -1,9 +1,10 @@
 use crate::{
     engine::{Error, Result},
     protocol::{digest, token},
+    routes::{asset, page},
     server::{Context, Principal, Server, json_response},
 };
-use axum::{body::Body, response::Response};
+use axum::response::Response;
 use base64::{
     Engine,
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
@@ -489,11 +490,7 @@ impl Server {
         if tag.rows_affected() != 1 {
             return Err(Error::Protocol(400, "passkey_expired"));
         }
-        let mut response = Response::new(Body::from(include_str!("../passkeys.html")));
-        response
-            .headers_mut()
-            .insert("content-type", "text/html; charset=utf-8".parse().unwrap());
-        Ok(response)
+        asset(ctx, "text/html", page!("passkeys.html"))
     }
     pub async fn passkey_app_info(&self, ctx: &mut Context) -> Result<Response> {
         #[derive(Default, Deserialize)]

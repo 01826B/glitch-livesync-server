@@ -1,6 +1,6 @@
 services:
   server:
-    image: ${LIVE_SYNC_IMAGE:-registry.codeflation.com/april/mangayomi-livesync:v0.7.30}
+    image: ${LIVE_SYNC_IMAGE:-registry.codeflation.com/april/mangayomi-livesync:v0.7.31}
     build: .
     restart: unless-stopped
     read_only: true

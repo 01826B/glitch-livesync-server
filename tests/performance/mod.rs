@@ -2,10 +2,10 @@ use super::*;
 use futures_util::{SinkExt, StreamExt};
 use tokio_tungstenite::{connect_async, tungstenite::client::IntoClientRequest};
 const FEATURES: &str = "progress_delta_v1,compact_receipt_v1,ws_changes_v1";
-type Socket =
+pub(super) type Socket =
     tokio_tungstenite::WebSocketStream<tokio_tungstenite::MaybeTlsStream<tokio::net::TcpStream>>;
 
-async fn receive(socket: &mut Socket) -> Value {
+pub(super) async fn receive(socket: &mut Socket) -> Value {
     loop {
         let message = tokio::time::timeout(std::time::Duration::from_secs(5), socket.next())
             .await
@@ -19,7 +19,7 @@ async fn receive(socket: &mut Socket) -> Value {
         return serde_json::from_str(message.to_text().unwrap()).unwrap();
     }
 }
-async fn socket(address: SocketAddr, auth: &str, features: &str) -> Socket {
+pub(super) async fn socket(address: SocketAddr, auth: &str, features: &str) -> Socket {
     let mut request = format!("ws://{address}/api/live/v3/events")
         .into_client_request()
         .unwrap();

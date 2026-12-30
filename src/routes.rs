@@ -2,8 +2,14 @@ use crate::{
     engine::{Error, Result},
     server::{Context, Server, json_response},
 };
-use axum::{body::Body, response::Response};
+use axum::response::Response;
 use serde_json::{Value, json};
+macro_rules! page {
+    ($name:literal) => {
+        include_str!(concat!(env!("OUT_DIR"), "/", $name))
+    };
+}
+pub(crate) use page;
 impl Server {
     pub async fn dispatch(&self, ctx: &mut Context) -> Result<Response> {
         let path = ctx.path.clone();
@@ -45,10 +51,10 @@ impl Server {
             .or_else(|| path.strip_prefix("/api/live/v3/"))
             .unwrap_or(&path);
         match (method.as_str(), route) {
-            ("GET", "/") => Ok(asset("text/html", include_str!("../account.html"))),
-            ("GET", "/account.js") => Ok(asset("text/javascript", include_str!("../account.js"))),
-            ("GET", "/account.css") => Ok(asset("text/css", include_str!("../account.css"))),
-            ("GET", "/passkeys.js") => Ok(asset("text/javascript", include_str!("../passkeys.js"))),
+            ("GET", "/") => asset(ctx, "text/html", page!("account.html")),
+            ("GET", "/account.js") => asset(ctx, "text/javascript", page!("account.js")),
+            ("GET", "/account.css") => asset(ctx, "text/css", page!("account.css")),
+            ("GET", "/passkeys.js") => asset(ctx, "text/javascript", page!("passkeys.js")),
             ("GET", "/passkeys/app") => self.passkey_page(ctx).await,
             ("GET", "/health") => {
                 sqlx::query("SELECT 1").execute(&self.db).await?;
@@ -117,17 +123,22 @@ impl Server {
         if self.passkey_config().is_ok() {
             capabilities.extend(["passkeys", "e2ee_reset_passkey_v1"]);
         }
-        capabilities.extend(["e2ee_sas_v1", "e2ee_fresh_v1", "e2ee_reset_v1"]);
+        capabilities.extend([
+            "e2ee_sas_v1",
+            "e2ee_fresh_v1",
+            "e2ee_reset_v1",
+            "e2ee_state_known_v1",
+        ]);
         json!({"protocol":3,"protocols":[3],"version":version(),"commit":commit(),"capabilities":capabilities,"sync_ready":true})
     }
 }
-fn asset(content_type: &str, body: &'static str) -> Response {
-    let mut response = Response::new(Body::from(body));
+pub(crate) fn asset(ctx: &Context, content_type: &str, body: &str) -> Result<Response> {
+    let mut response = crate::sync::respond(ctx, body.into())?;
     response.headers_mut().insert(
         "content-type",
         format!("{content_type}; charset=utf-8").parse().unwrap(),
     );
-    response
+    Ok(response)
 }
 pub fn version() -> &'static str {
     option_env!("VERSION").unwrap_or("dev")
@@ -178,6 +189,8 @@ const CAPABILITIES: &[&str] = &[
     "progress_delta_v1",
     "compact_receipt_v1",
     "ws_changes_v1",
+    "field_delta_v1",
+    "snapshot_kinds_v1",
 ];
 
 const ROUTES: &[(&str, &str)] = &[

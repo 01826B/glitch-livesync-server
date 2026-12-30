@@ -91,7 +91,10 @@ impl Group {
     }
 }
 pub async fn clock(db: &mut PgConnection, account: &str) -> Result<Clock> {
-    let query = "SELECT epoch,cursor_key,revision,floor FROM sync_accounts WHERE account_id=$1";
+    Ok(library_clock(db, account).await?.0)
+}
+pub async fn library_clock(db: &mut PgConnection, account: &str) -> Result<(Clock, String)> {
+    let query = "SELECT epoch,cursor_key,revision,floor,library_epoch FROM sync_accounts WHERE account_id=$1";
     let r = match sqlx::query(query)
         .bind(account)
         .fetch_optional(&mut *db)
@@ -103,25 +106,29 @@ pub async fn clock(db: &mut PgConnection, account: &str) -> Result<Clock> {
             sqlx::query(query).bind(account).fetch_one(db).await?
         }
     };
-    Ok(Clock {
+    let clock = Clock {
         epoch: r.try_get("epoch")?,
         key: r.try_get("cursor_key")?,
         revision: r.try_get("revision")?,
         floor: r.try_get("floor")?,
-    })
+    };
+    Ok((clock, r.try_get("library_epoch")?))
 }
-pub async fn check_epoch(db: &mut PgConnection, account: &str, epoch: &str) -> Result<()> {
-    let current: Option<String> =
-        sqlx::query_scalar("SELECT library_epoch FROM sync_accounts WHERE account_id=$1")
-            .bind(account)
-            .fetch_optional(db)
-            .await?;
-    if current.unwrap_or_default() != epoch {
+pub async fn clock_at(db: &mut PgConnection, account: &str, epoch: &str) -> Result<Clock> {
+    let (clock, current) = library_clock(db, account).await?;
+    if current != epoch {
         return Err(Error::Protocol(409, "library_replaced"));
     }
-    Ok(())
+    Ok(clock)
 }
+type Pack = fn(&[u8]) -> std::io::Result<Vec<u8>>;
 pub(crate) fn respond(ctx: &Context, raw: Vec<u8>) -> Result<Response> {
+    packed(ctx, raw, crate::storage::pack)
+}
+pub(crate) fn respond_states(ctx: &Context, raw: Vec<u8>) -> Result<Response> {
+    packed(ctx, raw, crate::storage::pack_states)
+}
+fn packed(ctx: &Context, raw: Vec<u8>, pack: Pack) -> Result<Response> {
     let mut response = Response::new(Body::empty());
     response
         .headers_mut()
@@ -144,9 +151,7 @@ pub(crate) fn respond(ctx: &Context, raw: Vec<u8>) -> Result<Response> {
         break;
     }
     let packed = if gzip && raw.len() > 64 {
-        crate::storage::pack(&raw)
-            .ok()
-            .filter(|packed| packed.len() < raw.len())
+        pack(&raw).ok().filter(|packed| packed.len() < raw.len())
     } else {
         None
     };

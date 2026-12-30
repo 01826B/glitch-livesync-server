@@ -1,7 +1,13 @@
 use flate2::{Compression, read::MultiGzDecoder, write::GzEncoder};
 use std::io::{Read, Write};
 pub fn pack(raw: &[u8]) -> std::io::Result<Vec<u8>> {
-    let mut writer = GzEncoder::new(Vec::new(), Compression::fast());
+    gzip(raw, Compression::fast())
+}
+pub fn pack_states(raw: &[u8]) -> std::io::Result<Vec<u8>> {
+    gzip(raw, Compression::new(3))
+}
+fn gzip(raw: &[u8], level: Compression) -> std::io::Result<Vec<u8>> {
+    let mut writer = GzEncoder::new(Vec::new(), level);
     writer.write_all(raw)?;
     writer.finish()
 }

@@ -2,6 +2,7 @@ use crate::{
     engine::{Error, Result},
     protocol::digest,
     server::{Context, Principal, Server, json_response},
+    sync::respond,
 };
 use axum::response::Response;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
@@ -45,6 +46,13 @@ pub fn redact_legacy(value: &mut Value) {
     }
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Known {
+    generation: i64,
+    version: i64,
+    hash: String,
+}
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Commit {
@@ -104,6 +112,33 @@ pub(super) struct Vault {
     pub verify_key: String,
     pub vault: String,
     pub recovery: String,
+}
+impl Vault {
+    fn hash(&self) -> String {
+        URL_SAFE_NO_PAD.encode(digest(format!(
+            "{}.{}.{}",
+            self.verify_key, self.vault, self.recovery
+        )))
+    }
+    fn is_known(&self, body: &Value) -> Result<bool> {
+        let body = body.as_object().ok_or_else(invalid)?;
+        if body.is_empty() {
+            return Ok(false);
+        }
+        let known = body
+            .get("known")
+            .filter(|known| known.is_object() && body.len() == 1)
+            .ok_or_else(invalid)?;
+        let known: Known = serde_json::from_value(known.clone()).map_err(|_| invalid())?;
+        bytes(&known.hash, 32, 32)?;
+        let counters = 1..=MAX_COUNTER;
+        if !counters.contains(&known.generation) || !counters.contains(&known.version) {
+            return Err(invalid());
+        }
+        Ok(known.generation == self.generation
+            && known.version == self.version
+            && known.hash == self.hash())
+    }
 }
 pub(super) async fn load_vault(db: &mut PgConnection, account: &str) -> Result<Option<Vault>> {
     let row = sqlx::query("SELECT generation,version,verify_key,vault,recovery FROM e2ee_fresh_vaults WHERE account_id=$1")
@@ -193,13 +228,12 @@ impl Server {
             recovery: String::new(),
         });
         let now = unix_now(&mut tx).await?;
-        let mut result = json!({});
         match action {
             "state" => {
-                if body != json!({}) {
-                    return Err(invalid());
-                }
-                result = state(&mut tx, &p, &vault, now).await?;
+                let known = vault.is_known(&body)?;
+                let result = state(&mut tx, &p, &vault, now, known).await?;
+                tx.commit().await?;
+                return respond(ctx, serde_json::to_vec(&result)?);
             }
             "commit" => commit(&mut tx, &p, &vault, body).await?,
             "request" => request(&mut tx, &p, &vault, now, body).await?,
@@ -212,11 +246,17 @@ impl Server {
             _ => return Err(invalid()),
         }
         tx.commit().await?;
-        Ok(json_response(200, result))
+        Ok(json_response(200, json!({})))
     }
 }
 type Tx<'a> = Transaction<'a, Postgres>;
-async fn state(tx: &mut Tx<'_>, p: &Principal, vault: &Vault, now: i64) -> Result<Value> {
+async fn state(
+    tx: &mut Tx<'_>,
+    p: &Principal,
+    vault: &Vault,
+    now: i64,
+    known: bool,
+) -> Result<Value> {
     let query = format!(
         "SELECT * FROM e2ee_fresh_requests r WHERE account_id=$1 AND generation=$2 AND expires>$3 AND sas_start IS NOT NULL AND {VALID_SESSION} ORDER BY id"
     );
@@ -237,6 +277,11 @@ async fn state(tx: &mut Tx<'_>, p: &Principal, vault: &Vault, now: i64) -> Resul
         {
             approvals.push(approval);
         }
+    }
+    if known {
+        return Ok(
+            json!({"domain":"e2ee_fresh_v1","generation":vault.generation,"version":vault.version,"unchanged":true,"requests":requests,"approvals":approvals}),
+        );
     }
     Ok(
         json!({"domain":"e2ee_fresh_v1","generation":vault.generation,"version":vault.version,"verify_key":vault.verify_key,"vault":vault.vault,"recovery":vault.recovery,"requests":requests,"approvals":approvals}),
@@ -532,4 +577,23 @@ async fn decide(
     .execute(&mut **tx)
     .await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn vault_hash_matches_values_from_another_tool() {
+        let enc = |n: u8, len: usize| URL_SAFE_NO_PAD.encode(vec![n; len]);
+        let mut vault = Vault {
+            generation: 1,
+            version: 3,
+            verify_key: enc(1, 32),
+            vault: enc(2, 40),
+            recovery: enc(3, 60),
+        };
+        assert_eq!(vault.hash(), "SDmxEytN_i8rvXiuBDHpwUvB7C24yjf2JH2HsWlsxpk");
+        vault.recovery.clear();
+        assert_eq!(vault.hash(), "vCIxewqfPCyy9fc3NPNyK6I4aEvpdVgN87D2SqeJpn8");
+    }
 }

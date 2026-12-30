@@ -3,7 +3,10 @@ use crate::value::valid_value;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::{PgConnection, Row};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    sync::Arc,
+};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -83,7 +86,7 @@ pub struct Ack {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub reason: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub state: Option<Entity>,
+    pub state_id: Option<String>,
 }
 #[derive(Debug)]
 pub enum Error {
@@ -112,8 +115,9 @@ fn known_media(value: &Value) -> Option<&str> {
 pub struct Batch {
     pub account: String,
     pub device: String,
-    states: HashMap<String, Option<Entity>>,
-    pub entities: HashMap<String, Entity>,
+    states: HashMap<String, Option<Arc<Entity>>>,
+    pub entities: HashMap<String, Arc<Entity>>,
+    stored: HashSet<String>,
     acks: HashMap<String, (Vec<u8>, Ack)>,
     media_conflicts: HashSet<String>,
     lenient: bool,
@@ -131,6 +135,7 @@ impl Batch {
             device: device.into(),
             states: HashMap::new(),
             entities: HashMap::new(),
+            stored: HashSet::new(),
             acks: HashMap::new(),
             media_conflicts: HashSet::new(),
             lenient,
@@ -158,9 +163,10 @@ impl Batch {
         }
         let rows=sqlx::query("SELECT k.key,e.state FROM sync_keys k JOIN sync_entities e ON e.account_id=k.account_id AND e.id=k.entity_id WHERE k.account_id=$1 AND k.key=ANY($2)").bind(account).bind(&keys).fetch_all(&mut *db).await?;
         for row in rows {
-            let state: Value = row.try_get("state")?;
+            let (key, state): (String, Value) = (row.try_get("key")?, row.try_get("state")?);
+            b.stored.insert(key.clone());
             b.states
-                .insert(row.try_get("key")?, Some(serde_json::from_value(state)?));
+                .insert(key, Some(Arc::new(serde_json::from_value(state)?)));
         }
         let mut media = HashMap::<String, String>::new();
         for m in mutations {
@@ -182,7 +188,7 @@ impl Batch {
             let Some(incoming) = known_media(&value) else {
                 continue;
             };
-            let existing = b.states.get(&key.key()).and_then(Option::as_ref);
+            let existing = b.states.get(&key.key()).and_then(Option::as_deref);
             if existing.is_some_and(|s| s.deleted || s.generation != m.generation) {
                 continue;
             }
@@ -199,12 +205,18 @@ impl Batch {
         }
         Ok(b)
     }
-    pub async fn load(&mut self, db: &mut PgConnection, key: &EntityKey) -> Result<Option<Entity>> {
+    pub async fn load(
+        &mut self,
+        db: &mut PgConnection,
+        key: &EntityKey,
+    ) -> Result<Option<Arc<Entity>>> {
         let key = key.key();
         if !self.states.contains_key(&key) {
             let raw:Option<Value>=sqlx::query_scalar("SELECT e.state FROM sync_keys k JOIN sync_entities e ON e.account_id=k.account_id AND e.id=k.entity_id WHERE k.account_id=$1 AND k.key=$2").bind(&self.account).bind(&key).fetch_optional(db).await?;
-            self.states
-                .insert(key.clone(), raw.map(serde_json::from_value).transpose()?);
+            self.states.insert(
+                key.clone(),
+                raw.map(serde_json::from_value).transpose()?.map(Arc::new),
+            );
         }
         Ok(self.states[&key].clone())
     }
@@ -213,6 +225,7 @@ impl Batch {
         ack
     }
     fn save_state(&mut self, state: Entity) {
+        let state = Arc::new(state);
         for key in std::iter::once(&state.entity).chain(state.aliases.iter()) {
             self.states.insert(key.key(), Some(state.clone()));
         }
@@ -225,14 +238,19 @@ impl Batch {
         let mut key_ids = Vec::new();
         for (id, state) in &self.entities {
             ids.push(id.clone());
-            states.push(serde_json::to_value(state)?);
+            states.push(sqlx::types::Json(state));
             for key in std::iter::once(&state.entity).chain(state.aliases.iter()) {
-                keys.push(key.key());
-                key_ids.push(id.clone());
+                let key = key.key();
+                if !self.stored.contains(&key) {
+                    keys.push(key);
+                    key_ids.push(id.clone());
+                }
             }
         }
         if !ids.is_empty() {
             sqlx::query("INSERT INTO sync_entities(account_id,id,state) SELECT $1,id,state FROM unnest($2::text[],$3::jsonb[]) AS v(id,state) ON CONFLICT(account_id,id) DO UPDATE SET state=excluded.state").bind(&self.account).bind(&ids).bind(states).execute(&mut *db).await?;
+        }
+        if !keys.is_empty() {
             sqlx::query("INSERT INTO sync_keys SELECT $1,key,id FROM unnest($2::text[],$3::text[]) AS v(key,id) ON CONFLICT DO NOTHING").bind(&self.account).bind(keys).bind(key_ids).execute(&mut *db).await?;
         }
         Ok(())
@@ -248,7 +266,7 @@ impl Batch {
             status: "invalid".into(),
             revision: "0".into(),
             reason: String::new(),
-            state: None,
+            state_id: None,
         };
         if !opaque_id(&m.id) {
             return Ok(ack);
@@ -363,23 +381,26 @@ impl Batch {
             ack.reason = "media_mismatch".into();
             if let Some(state) = loaded {
                 ack.revision = state.revision.clone();
-                ack.state = Some(state);
+                ack.state_id = Some(state.id.clone());
             }
             done!();
         }
         let fresh = loaded.is_none();
-        let mut state = loaded.unwrap_or_else(|| Entity {
-            id: token(),
-            entity: key.clone(),
-            generation: "1".into(),
-            work_generation: String::new(),
-            read_generation: "1".into(),
-            revision: "0".into(),
-            lifecycle_revision: "0".into(),
-            deleted: false,
-            fields: BTreeMap::new(),
-            aliases: Vec::new(),
-        });
+        let mut state = loaded.map_or_else(
+            || Entity {
+                id: token(),
+                entity: key.clone(),
+                generation: "1".into(),
+                work_generation: String::new(),
+                read_generation: "1".into(),
+                revision: "0".into(),
+                lifecycle_revision: "0".into(),
+                deleted: false,
+                fields: BTreeMap::new(),
+                aliases: Vec::new(),
+            },
+            Arc::unwrap_or_clone,
+        );
         if fresh && m.operation != "set" {
             ack.reason = "missing_entity".into();
             done!();
@@ -387,7 +408,7 @@ impl Batch {
         ack.revision = state.revision.clone();
         macro_rules! state_done {
             () => {{
-                ack.state = Some(state);
+                ack.state_id = Some(state.id);
                 done!();
             }};
         }
@@ -568,8 +589,9 @@ impl Batch {
         if state.lifecycle_revision == "0" {
             state.lifecycle_revision = next;
         }
-        self.save_state(state.clone());
-        state_done!();
+        ack.state_id = Some(state.id.clone());
+        self.save_state(state);
+        done!();
     }
 }
 fn increment(s: &str) -> Result<String> {

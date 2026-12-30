@@ -17,6 +17,7 @@ root, *packages = dict.fromkeys(line.removesuffix(" (*)") for line in tree.split
 texts = collections.defaultdict(list)
 print("Third-party components in /mangayomi-livesync\n")
 print("Rust standard library: see rust-standard-library.html")
+print("Web pages: see web.md")
 print("Debian packages: see /usr/share/doc/*/copyright, sources at https://snapshot.debian.org/\n")
 for package in sorted(packages):
     name, version = package.split()[:2]

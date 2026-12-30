@@ -50,6 +50,24 @@ docker compose pull server
 docker compose up -d
 ```
 
+## 개발
+
+이미지는 화면까지 함께 빌드합니다. Node를 따로 설치하지 않아도 됩니다.
+
+```sh
+docker build -t livesync .
+```
+
+서버만 고칠 때는 `cargo test`를 바로 실행할 수 있습니다. DB 시험은 `TEST_DATABASE_URL`이 있어야 돌아갑니다. `web/dist`가 없으면 화면 자리에 안내문이 들어갑니다. 화면까지 넣으려면 Node 26으로 먼저 빌드합니다.
+
+```sh
+cd web
+npm ci
+npm run check
+npm test
+npm run build
+```
+
 ## 문서
 
 - [클라이언트 프로토콜](PROTOCOL.md)

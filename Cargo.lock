@@ -1019,7 +1019,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "mangayomi-livesync"
-version = "0.7.30"
+version = "0.7.31"
 dependencies = [
  "argon2",
  "axum",

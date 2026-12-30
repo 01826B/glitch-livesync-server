@@ -4,3 +4,5 @@
 mangayomi-livesync-data/
 
 /target/
+/web/node_modules/
+/web/dist/

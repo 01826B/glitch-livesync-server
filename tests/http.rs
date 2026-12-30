@@ -18,6 +18,15 @@ mod e2ee;
 #[path = "performance/mod.rs"]
 mod performance;
 
+#[path = "paging/mod.rs"]
+mod paging;
+
+#[path = "fields/mod.rs"]
+mod fields;
+
+#[path = "kinds/mod.rs"]
+mod kinds;
+
 struct TestServer {
     app: Router,
     server: Server,

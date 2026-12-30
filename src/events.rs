@@ -2,6 +2,7 @@ use crate::{
     engine::{Error, Result},
     protocol::digest,
     server::{Context, LiveEvent, Principal, Server},
+    v3::Short,
 };
 use axum::{
     extract::ws::{Message, WebSocket},
@@ -47,6 +48,11 @@ use std::{
     sync::{Arc, Mutex},
     time::Duration,
 };
+struct LiveFeatures {
+    changes: bool,
+    short: Short,
+    lenient: bool,
+}
 struct ConnectionCount {
     counts: Arc<Mutex<HashMap<String, usize>>>,
     account: String,
@@ -88,11 +94,11 @@ impl Server {
         let server = self.clone();
         let ip = ctx.ip.clone();
         let ua = crate::server::safe_token(ctx.header("user-agent"), 96);
-        let features = (
-            ctx.feature("ws_changes_v1"),
-            ctx.feature("progress_delta_v1"),
-            ctx.lenient(),
-        );
+        let features = LiveFeatures {
+            changes: ctx.feature("ws_changes_v1"),
+            short: Short::of(ctx),
+            lenient: ctx.lenient(),
+        };
         Ok(upgrade
             .max_message_size(1024)
             .max_frame_size(1024)
@@ -137,7 +143,7 @@ impl Server {
         p: Principal,
         ip: &str,
         ua: &str,
-        features: (bool, bool, bool),
+        features: LiveFeatures,
     ) {
         let dev = &p.device;
         let acct = &p.account;
@@ -180,8 +186,8 @@ impl Server {
                                 EventAction::Break(r)=>{reason=r;break;},
                                 EventAction::Notify(cursor)=>{
                                     if !self.valid_live(&p).await {reason="token_invalid";break;}
-                                    let text = e.data.as_ref().filter(|data| features.0 && (!data.hidden || features.2))
-                                        .map(|data| if features.1 { data.delta.clone() } else { data.full.clone() })
+                                    let text = e.data.as_ref().filter(|data| features.changes && (!data.hidden || features.lenient))
+                                        .and_then(|data| match features.short { Short::Fields=>data.fields.clone(), Short::Progress=>data.progress.clone(), Short::Whole=>data.full.clone() })
                                         .unwrap_or_else(|| json!({"type":"changed","cursor":cursor}).to_string());
                                     if !send(self,&p,&mut ws,Message::Text(text.into())).await {reason="send_failed";break;}
                                 }

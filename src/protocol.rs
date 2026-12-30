@@ -1,7 +1,9 @@
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
+use serde_json::ser::Formatter;
 use sha2::{Digest, Sha256};
+use std::io::{self, Write};
 
 pub fn digest(s: impl AsRef<[u8]>) -> Vec<u8> {
     Sha256::digest(s).to_vec()
@@ -32,34 +34,67 @@ pub fn valid_device_key(s: &str) -> bool {
                 .is_ok_and(|v| v.len() == 32 && URL_SAFE_NO_PAD.encode(v) == s)
     })
 }
-pub fn go_json<T: Serialize>(value: &T) -> Result<Vec<u8>, serde_json::Error> {
-    let serialized = serde_json::to_string(value)?;
-    let mut compact = String::with_capacity(serialized.len());
-    let (mut quoted, mut escaped) = (false, false);
-    for c in serialized.chars() {
-        if quoted {
-            compact.push(c);
-            if escaped {
-                escaped = false;
-            } else if c == '\\' {
-                escaped = true;
-            } else if c == '"' {
-                quoted = false;
-            }
-        } else if c == '"' {
-            quoted = true;
-            compact.push(c);
-        } else if !matches!(c, ' ' | '\t' | '\r' | '\n') {
-            compact.push(c);
+struct GoFormatter;
+impl GoFormatter {
+    fn escape<W: ?Sized + Write>(w: &mut W, text: &str) -> io::Result<()> {
+        let raw = text.as_bytes();
+        let mut start = 0;
+        for (i, b) in raw.iter().enumerate() {
+            let (escaped, len): (&[u8], usize) = match b {
+                b'&' => (b"\\u0026", 1),
+                b'<' => (b"\\u003c", 1),
+                b'>' => (b"\\u003e", 1),
+                0xe2 if raw[i..].starts_with("\u{2028}".as_bytes()) => (b"\\u2028", 3),
+                0xe2 if raw[i..].starts_with("\u{2029}".as_bytes()) => (b"\\u2029", 3),
+                _ => continue,
+            };
+            w.write_all(&raw[start..i])?;
+            w.write_all(escaped)?;
+            start = i + len;
         }
+        w.write_all(&raw[start..])
     }
-    Ok(compact
-        .replace('&', "\\u0026")
-        .replace('<', "\\u003c")
-        .replace('>', "\\u003e")
-        .replace('\u{2028}', "\\u2028")
-        .replace('\u{2029}', "\\u2029")
-        .into_bytes())
+}
+impl Formatter for GoFormatter {
+    fn write_string_fragment<W: ?Sized + Write>(
+        &mut self,
+        w: &mut W,
+        fragment: &str,
+    ) -> io::Result<()> {
+        Self::escape(w, fragment)
+    }
+    fn write_raw_fragment<W: ?Sized + Write>(
+        &mut self,
+        w: &mut W,
+        fragment: &str,
+    ) -> io::Result<()> {
+        let (mut quoted, mut escaped, mut start) = (false, false, 0);
+        for (i, b) in fragment.bytes().enumerate() {
+            if quoted {
+                if escaped {
+                    escaped = false;
+                } else if b == b'\\' {
+                    escaped = true;
+                } else if b == b'"' {
+                    quoted = false;
+                }
+            } else if b == b'"' {
+                quoted = true;
+            } else if matches!(b, b' ' | b'\t' | b'\r' | b'\n') {
+                Self::escape(w, &fragment[start..i])?;
+                start = i + 1;
+            }
+        }
+        Self::escape(w, &fragment[start..])
+    }
+}
+pub fn go_json<T: Serialize>(value: &T) -> Result<Vec<u8>, serde_json::Error> {
+    let mut raw = Vec::with_capacity(128);
+    value.serialize(&mut serde_json::Serializer::with_formatter(
+        &mut raw,
+        GoFormatter,
+    ))?;
+    Ok(raw)
 }
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
@@ -94,9 +129,16 @@ pub struct Clock {
     pub revision: i64,
     pub floor: i64,
 }
+
+// Added to the revision in cursors with more to pull, so that 0.7.30 answers cursor_expired.
+// Apps store these cursors: every later version must keep reading them.
+pub const PARTIAL: i64 = 1 << 62;
+
 impl Clock {
     pub fn sign(&self, account: &str, purpose: &str, payload: &str) -> String {
-        let raw = go_json(&[account, &self.epoch, purpose, payload]).expect("cursor serialization");
+        self.seal(go_json(&[account, &self.epoch, purpose, payload]).expect("cursor serialization"))
+    }
+    fn seal(&self, raw: Vec<u8>) -> String {
         let mut mac = Hmac::<Sha256>::new_from_slice(self.key.as_bytes()).expect("HMAC key");
         mac.update(&raw);
         format!(
@@ -120,7 +162,19 @@ impl Clock {
             .then(|| v[3].clone())
     }
     pub fn cursor_at(&self, account: &str, revision: i64) -> String {
-        self.sign(account, "cursor-v3", &revision.to_string())
+        let mut raw = go_json(&[account, &self.epoch, "cursor-v3", &revision.to_string()])
+            .expect("cursor serialization");
+        raw.insert(1, b' ');
+        self.seal(raw)
+    }
+    pub fn partial_cursor(&self, account: &str, revision: i64) -> String {
+        self.sign(account, "cursor-v3", &(revision + PARTIAL).to_string())
+    }
+    pub fn is_complete(token: &str) -> bool {
+        token
+            .split_once('.')
+            .and_then(|(raw, _)| URL_SAFE_NO_PAD.decode(raw).ok())
+            .is_some_and(|raw| raw.starts_with(b"[ "))
     }
     pub fn cursor_v3(&self, account: &str) -> String {
         self.cursor_at(account, self.revision)
@@ -352,6 +406,14 @@ pub fn raw_value<'de, D: serde::Deserializer<'de>>(
     Box::<serde_json::value::RawValue>::deserialize(d).map(Some)
 }
 
+pub fn present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
+{
+    T::deserialize(deserializer).map(Some)
+}
+
 pub fn null_default<'de, D, T>(deserializer: D) -> Result<T, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -363,6 +425,67 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cursors_say_whether_everything_was_received() {
+        let c = Clock {
+            epoch: "epoch".into(),
+            key: "key".into(),
+            revision: 9,
+            floor: 0,
+        };
+        let (whole, partial) = (c.cursor_at("account", 7), c.partial_cursor("account", 7));
+        let legacy = c.sign("account", "cursor-v3", "7");
+        assert!(Clock::is_complete(&whole));
+        assert!(!Clock::is_complete(&partial) && !Clock::is_complete(&legacy));
+        let read = |token: &str| {
+            let n = c.verify("account", "cursor-v3", token)?;
+            integer(&n)
+        };
+        assert_eq!((read(&whole), read(&legacy)), (Some(7), Some(7)));
+        assert!(read(&partial).unwrap() > c.revision);
+    }
+    #[test]
+    fn go_json_keeps_the_stored_digest_bytes() {
+        fn reference<T: Serialize>(value: &T) -> Vec<u8> {
+            let (mut compact, mut quoted, mut escaped) = (String::new(), false, false);
+            for c in serde_json::to_string(value).unwrap().chars() {
+                if quoted {
+                    compact.push(c);
+                    if escaped {
+                        escaped = false;
+                    } else if c == '\\' {
+                        escaped = true;
+                    } else if c == '"' {
+                        quoted = false;
+                    }
+                } else if c == '"' {
+                    quoted = true;
+                    compact.push(c);
+                } else if !matches!(c, ' ' | '\t' | '\r' | '\n') {
+                    compact.push(c);
+                }
+            }
+            compact
+                .replace('&', "\\u0026")
+                .replace('<', "\\u003c")
+                .replace('>', "\\u003e")
+                .replace('\u{2028}', "\\u2028")
+                .replace('\u{2029}', "\\u2029")
+                .into_bytes()
+        }
+        for text in [
+            r#"{"b" : [1, 2.50, -0.0, 1E3, null , true],
+	"a<&>" : "x < y & z > \"q\" \\ \u2028 \n"}"#,
+            "{\"\u{2028}k\u{2029}\" : \"\u{2027}\u{2028}\u{2029}\u{202a} 한글 ☃ 🎴 \\u003c \" }",
+            r#" [ "\\" , "\\\" & " , { } , [ ] ] "#,
+            r#""""#,
+        ] {
+            let raw: Box<serde_json::value::RawValue> = serde_json::from_str(text).unwrap();
+            assert_eq!(go_json(&raw).unwrap(), reference(&raw), "{text}");
+            let value: serde_json::Value = serde_json::from_str(text).unwrap();
+            assert_eq!(go_json(&value).unwrap(), reference(&value), "{text}");
+        }
+    }
     #[test]
     fn request_hash_matches_fixed_vectors() {
         for (input, expected) in [

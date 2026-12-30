@@ -56,8 +56,9 @@ pub struct LiveEvent {
 }
 #[derive(Debug)]
 pub struct LiveData {
-    pub full: String,
-    pub delta: String,
+    pub full: Option<String>,
+    pub progress: Option<String>,
+    pub fields: Option<String>,
     pub hidden: bool,
 }
 

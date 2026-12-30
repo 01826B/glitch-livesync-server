@@ -24,6 +24,21 @@ pub fn is_entry(field: &str) -> bool {
         .strip_prefix("preference.")
         .is_some_and(|name| entry_space(name).is_some())
 }
+pub enum EntryRole {
+    Map,
+    PartOf(String),
+    Other,
+}
+pub fn entry_role(field: &str) -> EntryRole {
+    let name = field.strip_prefix("preference.").unwrap_or(field);
+    if ENTRY_SPACES.iter().any(|space| space.1 == name) {
+        return EntryRole::Map;
+    }
+    match entry_space(name) {
+        Some(((_, map, _), _)) if !map.is_empty() => EntryRole::PartOf(format!("preference.{map}")),
+        _ => EntryRole::Other,
+    }
+}
 fn live(field: &Field) -> Option<&Value> {
     field.value.get("value").filter(|v| !v.is_null())
 }

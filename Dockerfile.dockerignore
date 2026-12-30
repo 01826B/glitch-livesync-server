@@ -4,11 +4,11 @@
 !rust-toolchain.toml
 !schema.sql
 !retire-legacy.sql
-!account.html
-!account.js
-!account.css
-!passkeys.html
-!passkeys.js
+!build.rs
+!web/
+web/node_modules/
+web/dist/
+web/tests/
 !Dockerfile
 !LICENSE
 !scripts/notices.py
