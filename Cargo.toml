@@ -1,0 +1,38 @@
+[package]
+name = "mangayomi-livesync"
+version = "0.7.30"
+license = "Apache-2.0"
+edition = "2024"
+
+[dependencies]
+argon2 = "0.5"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+flate2 = "1"
+futures-util = "0.3"
+getrandom = "0.3"
+hex = "0.4"
+hmac = "0.12"
+ring = "0.17"
+mime = "0.3"
+hyper-util = { version = "0.1", features = ["tokio", "service", "server-graceful", "server-auto"] }
+serde = { version = "1", features = ["derive"] }
+serde_cbor_2 = "0.13"
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring", "postgres", "chrono", "json"] }
+subtle = "2"
+tokio = { version = "1", features = ["full"] }
+url = "2"
+webauthn-rs-core = "0.5.5"
+
+[dev-dependencies]
+tokio-tungstenite = "0.29"
+tower = { version = "0.5", features = ["util"] }
+openssl = "0.10"
+tokio = { version = "1", features = ["test-util"] }
+
+[profile.release]
+lto = "thin"
+strip = true

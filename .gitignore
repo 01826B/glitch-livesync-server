@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+mangayomi-livesync-data/
+
+/target/

@@ -1,0 +1,2539 @@
+{
+  "cursors": [
+    {
+      "account": "account",
+      "token": "WyJhY2NvdW50IiwiZXBvY2giLCJjdXJzb3IiLCI0MiJd.aI3cvPgoaBphp31Zs_bsq4galesLe4L2d5nB-0a-Axw"
+    },
+    {
+      "account": "a\u003c\u0026\u003e\u2028\u2029",
+      "token": "WyJhXHUwMDNjXHUwMDI2XHUwMDNlXHUyMDI4XHUyMDI5IiwiZXBvY2giLCJjdXJzb3IiLCI0MiJd.Mcm0HyMGKe4f_tz2uLqKF7IFNnHKy6wRk2UnQ7tiC4E"
+    }
+  ],
+  "keys": [
+    {
+      "entity": {
+        "kind": "work",
+        "source_key": "source\u003c\u0026\u003e",
+        "url": "/한글?a=1\u0026b=2"
+      },
+      "hash": "77b1b455121403b303ec23f13d536855e73c8355f734a60c4baf69148c8668af",
+      "json": "{\"kind\":\"work\",\"source_key\":\"source\\u003c\\u0026\\u003e\",\"url\":\"/한글?a=1\\u0026b=2\"}"
+    },
+    {
+      "entity": {
+        "kind": "chapter",
+        "source_key": "source",
+        "work_url": "/manga",
+        "url": "/chapter"
+      },
+      "hash": "19ecee2c0b6e06a4570bbd174583b3254002636b673367a44db820d179104063",
+      "json": "{\"kind\":\"chapter\",\"source_key\":\"source\",\"work_url\":\"/manga\",\"url\":\"/chapter\"}"
+    },
+    {
+      "entity": {
+        "kind": "settings",
+        "url": "glitch"
+      },
+      "hash": "87484cbd9226eb0eb26b8d7576c1f143e3153cedad64e9fbbfb2127cf32dce59",
+      "json": "{\"kind\":\"settings\",\"url\":\"glitch\"}"
+    }
+  ],
+  "logins": [
+    {
+      "normalized": "user",
+      "raw": "user",
+      "valid": true
+    },
+    {
+      "normalized": "a_user",
+      "raw": " A_USER ",
+      "valid": true
+    },
+    {
+      "normalized": "a",
+      "raw": "a",
+      "valid": false
+    },
+    {
+      "normalized": "a b",
+      "raw": "a b",
+      "valid": false
+    },
+    {
+      "normalized": "한글@example.com",
+      "raw": "한글@example.com",
+      "valid": true
+    },
+    {
+      "normalized": "a@한글.example",
+      "raw": "a@한글.example",
+      "valid": true
+    },
+    {
+      "normalized": "a@b..c",
+      "raw": "a@b..c",
+      "valid": false
+    },
+    {
+      "normalized": "a@.b.c",
+      "raw": "a@.b.c",
+      "valid": false
+    },
+    {
+      "normalized": "a@b.c.",
+      "raw": "a@b.c.",
+      "valid": false
+    },
+    {
+      "normalized": "a@b_c.d",
+      "raw": "a@b_c.d",
+      "valid": true
+    },
+    {
+      "normalized": "a@b!c.d",
+      "raw": "a@b!c.d",
+      "valid": true
+    },
+    {
+      "normalized": "\"a\"@b.c",
+      "raw": "\"a\"@b.c",
+      "valid": false
+    },
+    {
+      "normalized": "\"a b\"@c.d",
+      "raw": "\"a b\"@c.d",
+      "valid": false
+    },
+    {
+      "normalized": "a@[127.0.0.1]",
+      "raw": "a@[127.0.0.1]",
+      "valid": true
+    },
+    {
+      "normalized": "a@[ipv6:::1]",
+      "raw": "a@[ipv6:::1]",
+      "valid": false
+    },
+    {
+      "normalized": "a@b.c(comment)",
+      "raw": "a@b.c(comment)",
+      "valid": false
+    },
+    {
+      "normalized": "name \u003ca@b.c\u003e",
+      "raw": "Name \u003ca@b.c\u003e",
+      "valid": false
+    },
+    {
+      "normalized": "ab@c.d",
+      "raw": "ab@c.d",
+      "valid": true
+    },
+    {
+      "normalized": "ab@c.d",
+      "raw": "ab@c.d",
+      "valid": false
+    }
+  ],
+  "password": "$argon2id$v=19$m=19456,t=2,p=1$+5zHYpFxxVlBriwnj9JI5A$cC1c6Vp3dO5t6I8wNPYi6Y9UxVVxXRK6Rfa43AW0mtg",
+  "setting_values": [
+    null,
+    true,
+    false,
+    "",
+    "auto",
+    "off",
+    "remote",
+    "#abcdef",
+    "yyyy-MM-dd",
+    "https://example.com",
+    "hello",
+    "a\r\nb",
+    [],
+    {},
+    [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    {
+      "enabled": true,
+      "minutes": 5
+    },
+    {
+      "countryCode": null,
+      "languageCode": "ko"
+    },
+    {
+      "assistant": false,
+      "enabled": true,
+      "source": null,
+      "target": "ko"
+    },
+    -10001,
+    -10000,
+    -101,
+    -100,
+    -2,
+    -1,
+    0,
+    0.1,
+    0.5,
+    0.85,
+    1,
+    1.25,
+    1.5,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    20,
+    24,
+    40,
+    48,
+    50,
+    60,
+    100,
+    168,
+    199,
+    200,
+    255,
+    256,
+    512,
+    999,
+    1000,
+    1440,
+    2048,
+    3600,
+    4000,
+    9999,
+    10000,
+    10001
+  ],
+  "settings": {
+    "appearance.appFontFamily": "000111111110000000000000000000000000000000000000000000000000000",
+    "appearance.appUiScale": "000000000000000000000000000111000000000000000000000000000000000",
+    "appearance.dateFormat": "000000001000000000000000000000000000000000000000000000000000000",
+    "appearance.flexColorSchemeBlendLevel": "000000000000000000000000111111111111111111110000000000000000000",
+    "appearance.flexSchemeColorIndex": "000000000000000000000000100010011111111111111111111111110000000",
+    "appearance.followSystemTheme": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.groupNavDestinations": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.hideItems": "000000000000100000000000000000000000000000000000000000000000000",
+    "appearance.locale": "000000000000000010000000000000000000000000000000000000000000000",
+    "appearance.mergeLibraryNavMobile": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.navigationOrder": "000000000000100000000000000000000000000000000000000000000000000",
+    "appearance.pureBlackDarkMode": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.relativeTimesTamps": "000000000000000000000000100010010000000000000000000000000000000",
+    "appearance.themeIsDark": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.tintSurfacesWithPalette": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.tvHomeGenreRows": "011000000000000000000000000000000000000000000000000000000000000",
+    "appearance.tvHomeStyle": "011010000000000000000000000000000000000000000000000000000000000",
+    "appearance.useFloatingNavigationBar": "011000000000000000000000000000000000000000000000000000000000000",
+    "backgroundColorA": "000000000000000000000000000000000000000000000000000000000000000",
+    "backgroundColorB": "000000000000000000000000000000000000000000000000000000000000000",
+    "backgroundColorG": "000000000000000000000000000000000000000000000000000000000000000",
+    "backgroundColorR": "000000000000000000000000000000000000000000000000000000000000000",
+    "background_download": "011000000000000000000000000000000000000000000000000000000000000",
+    "borderColorA": "000000000000000000000000000000000000000000000000000000000000000",
+    "borderColorB": "000000000000000000000000000000000000000000000000000000000000000",
+    "borderColorG": "000000000000000000000000000000000000000000000000000000000000000",
+    "borderColorR": "000000000000000000000000000000000000000000000000000000000000000",
+    "browse.animeExtensionsRepo": "000000000000100000000000000000000000000000000000000000000000000",
+    "browse.autoExtensionsUpdates": "011000000000000000000000000000000000000000000000000000000000000",
+    "browse.checkForExtensionUpdates": "011000000000000000000000000000000000000000000000000000000000000",
+    "browse.developerMode": "011000000000000000000000000000000000000000000000000000000000000",
+    "browse.mangaExtensionsRepo": "000000000000100000000000000000000000000000000000000000000000000",
+    "browse.novelExtensionsRepo": "000000000000100000000000000000000000000000000000000000000000000",
+    "browse.onlyIncludePinnedSources": "011000000000000000000000000000000000000000000000000000000000000",
+    "browse.showNSFW": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.allowConcurrentDownloads": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.concurrentDownloads": "000000000000000000000000000010011111111111111111000000000000000",
+    "download.deleteAfterReadingSlot": "000000000000000000000000100010011100000000000000000000000000000",
+    "download.deleteBookmarkedAfterReading": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.deleteDownloadAfterReading": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.downloadAheadWhileReading": "000000000000000000000000100010011111111111111100000000000000000",
+    "download.downloadDelaySeconds": "000000000000000000000000100010011111111111111111111111111110000",
+    "download.downloadNewChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.downloadOnlyOnWifi": "011000000000000000000000000000000000000000000000000000000000000",
+    "download.saveAsCBZArchive": "011000000000000000000000000000000000000000000000000000000000000",
+    "download_upscale": "000001100000000000000000000000000000000000000000000000000000000",
+    "extension_reading": "000000000000010000000000000000000000000000000000000000000000000",
+    "fontSize": "000000000000000000000000000000000000000000000000000000000000000",
+    "general.algorithmWeights": "000000000000000000000000000000000000000000000000000000000000000",
+    "general.autoLibraryUpdateInterval": "000000000000000000000000100000000000000010101000100000000000000",
+    "general.autoLibraryUpdateWifiOnly": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.cfProxyUrl": "000100000100000000000000000000000000000000000000000000000000000",
+    "general.checkForAppUpdates": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.clearChapterCacheOnAppLaunch": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.customDns": "000111111110000000000000000000000000000000000000000000000000000",
+    "general.customDohUrl": "000100000100000000000000000000000000000000000000000000000000000",
+    "general.doHEnabled": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.doHProviderId": "000000000000000000000000100010011111111100000000000000100000000",
+    "general.enableDiscordRpc": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.hideDiscordRpcInIncognito": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.hideNotificationContent": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.libraryUpdateSkipCompleted": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.libraryUpdateSkipNotStarted": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.libraryUpdateSkipUnread": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.rpcShowCoverImage": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.rpcShowReadingWatchingProgress": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.rpcShowTitle": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.showNavDoubleTapTooltip": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.updateProgressAfterReading": "011000000000000000000000000000000000000000000000000000000000000",
+    "general.userAgent": "000111111110000000000000000000000000000000000000000000000000000",
+    "hide_recommendations_and_related": "011000000000000000000000000000000000000000000000000000000000000",
+    "ignore_certificate_errors": "011000000000000000000000000000000000000000000000000000000000000",
+    "installed_extensions": "000000000000100000000000000000000000000000000000000000000000000",
+    "library.animeDisplayType": "000000000000000000000000100010011000000000000000000000000000000",
+    "library.animeGridSize": "000000000000000000000001100010011111100000000000000000000000000",
+    "library.animeLibraryDownloadedChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.animeLibraryLocalSource": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.animeLibraryShowCategoryTabs": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.animeLibraryShowContinueReadingButton": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.animeLibraryShowLanguage": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.animeLibraryShowNumbersOfItems": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.displayType": "000000000000000000000000100010011000000000000000000000000000000",
+    "library.libraryDownloadedChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.libraryFilterAnimeBookMarkedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterAnimeCompletedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterAnimeDownloadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterAnimeStartedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterAnimeTrackingType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterAnimeUnreadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasBookMarkedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasCompletedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasDownloadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasStartedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasTrackingType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterMangasUnreadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelBookMarkedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelCompletedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelDownloadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelStartedType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelTrackingType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryFilterNovelUnreadType": "000000000000000000000000100010010000000000000000000000000000000",
+    "library.libraryLocalSource": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.libraryShowCategoryTabs": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.libraryShowContinueReadingButton": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.libraryShowLanguage": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.libraryShowNumbersOfItems": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.mangaGridSize": "000000000000000000000001100010011111100000000000000000000000000",
+    "library.novelDisplayType": "000000000000000000000000100010011000000000000000000000000000000",
+    "library.novelGridSize": "000000000000000000000001100010011111100000000000000000000000000",
+    "library.novelLibraryDownloadedChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.novelLibraryLocalSource": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.novelLibraryShowCategoryTabs": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.novelLibraryShowContinueReadingButton": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.novelLibraryShowLanguage": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.novelLibraryShowNumbersOfItems": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.showContinueShelf": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.showSourceBadge": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.showUpdatesBadge": "011000000000000000000000000000000000000000000000000000000000000",
+    "library.sortLibraryAnime": "000000000000000000000000000000000000000000000000000000000000000",
+    "library.sortLibraryManga": "000000000000000000000000000000000000000000000000000000000000000",
+    "library.sortLibraryNovel": "000000000000000000000000000000000000000000000000000000000000000",
+    "library_update": "000000000000000000000000000000000000000000000000000000000000000",
+    "manga_upscale": "000001000000000000000000000000000000000000000000000000000000000",
+    "novel_defaults": "000000000000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelFontFamily": "000111111110000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelFontSize": "000000000000000000000000000000000000011111111111000000000000000",
+    "novel_reader.novelReaderLineHeight": "000000000000000000000000000011111000000000000000000000000000000",
+    "novel_reader.novelReaderPadding": "000000000000000000000000100010011111111111111100000000000000000",
+    "novel_reader.novelReaderTextColor": "000000010000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelReaderTheme": "000000010000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelRemoveExtraParagraphSpacing": "011000000000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelShowScrollPercentage": "011000000000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelTapToScroll": "011000000000000000000000000000000000000000000000000000000000000",
+    "novel_reader.novelTextAlign": "000000000000000000000000100010011000000000000000000000000000000",
+    "novel_reader.ttsLanguage": "000111111110000000000000000000000000000000000000000000000000000",
+    "novel_reader.ttsPitch": "000000000000000000000000001111110000000000000000000000000000000",
+    "novel_reader.ttsSpeechRate": "000000000000000000000000011110000000000000000000000000000000000",
+    "overrideAssSubtitles": "000000000000000000000000000000000000000000000000000000000000000",
+    "page_translate": "000000000000000001000000000000000000000000000000000000000000000",
+    "player.aniSkipTimeoutLength": "000000000000000000000000100010011111111111111110000000000000000",
+    "player.audioChannels": "000000000000000000000000100010011100000000000000000000000000000",
+    "player.audioDelayMs": "000000000000000000011111100010011111111111111111111111111111110",
+    "player.audioPreferredLanguages": "000111111110000000000000000000000000000000000000000000000000000",
+    "player.autoPlayNextEpisode": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.debandingType": "000000000000000000000000100010010000000000000000000000000000000",
+    "player.defaultDoubleTapToSkipLength": "000000000000000000000000000010011111111111111111111111111111100",
+    "player.defaultPlayBackSpeed": "000000000000000000000000011111111100000000000000000000000000000",
+    "player.defaultSkipIntroLength": "000000000000000000000000100010011111111111111111111111111111100",
+    "player.defaultSubtitleLang": "000000000000000010000000000000000000000000000000000000000000000",
+    "player.enableAniSkip": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.enableAudioPitchCorrection": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.enableAutoSkip": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.enableGpuNext": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.enableHardwareAcceleration": "011010000000000000000000000000000000000000000000000000000000000",
+    "player.forceLandscapePlayer": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.fullScreenPlayer": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.hwdecMode": "000010000000000000000000000000000000000000000000000000000000000",
+    "player.markEpisodeAsSeenType": "000000000000000000000000100010011111111111111111000000000000000",
+    "player.playerSubtitleSettings": "000000000000000000000000000000000000000000000000000000000000000",
+    "player.playerVideoFilters": "000000000000001000000000000000000000000000000000000000000000000",
+    "player.playerVideoFit": "000000000000000000000000000000000000000000000000000000000000000",
+    "player.rememberPlayerBrightness": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.rememberPlayerVolume": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.subtitlesOnByDefault": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.tvPlayerStyle": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.useLibass": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.useYUV420P": "011000000000000000000000000000000000000000000000000000000000000",
+    "player.volumeBoostCap": "000000000000000000000000100010011111111111111111111000000000000",
+    "reader.animatePageTransitions": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.autoReadDuplicateChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.backgroundColor": "000000000000000000000000100010011000000000000000000000000000000",
+    "reader.chapterSwipeEndAction": "000000000000000000000000100010011000000000000000000000000000000",
+    "reader.chapterSwipeStartAction": "000000000000000000000000100010011000000000000000000000000000000",
+    "reader.colorFilterBlendMode": "000000000000000000000000100010011111111110000000000000000000000",
+    "reader.cropBorders": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.customColorFilter": "000000000000000000000000000000000000000000000000000000000000000",
+    "reader.defaultReaderMode": "000000000000000000000000100010011111000000000000000000000000000",
+    "reader.doublePageAuto": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.doublePageSingleFirstPage": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.doubleTapAnimationSpeed": "000000000000000000000000100010010000000000000000000000000000000",
+    "reader.dualPageInvert": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.dualPageRotateToFit": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.dualPageRotateToFitInvert": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.enableCustomColorFilter": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.flashColor": "000000000000000000000000100010010000000000000000000000000000000",
+    "reader.flashDuration": "000000000000000000000000000000000000000000000111111110000000000",
+    "reader.flashInterval": "000000000000000000000000000010011111111000000000000000000000000",
+    "reader.flashOnPageChange": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.fullScreenReader": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.grayscale": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.invertColors": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.keepScreenOnReader": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.landscapeZoom": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.navigateToPan": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.pagePreloadAmount": "000000000000000000000000000010011111111111000000000000000000000",
+    "reader.readerBrightness": "000000000000000000000001111110000000000000000000000000000000000",
+    "reader.readerContrast": "000000000000000000000000111111110000000000000000000000000000000",
+    "reader.readerHideThreshold": "000000000000000000000000100010011000000000000000000000000000000",
+    "reader.readerNavigationLayout": "000000000000000000000000100010011110000000000000000000000000000",
+    "reader.readerOrientation": "000000000000000000000000100010011111111000000000000000000000000",
+    "reader.readerSaturation": "000000000000000000000000111111110000000000000000000000000000000",
+    "reader.scaleType": "000000000000000000000000100010011110000000000000000000000000000",
+    "reader.showNavigationOverlayOnStart": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.showPageGaps": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.showPagesNumber": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.skipDuplicateChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.skipFilteredChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.skipReadChapters": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.splitTallImages": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.splitWidePages": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.tappingInversion": "000000000000000000000000100010011000000000000000000000000000000",
+    "reader.usePageTapZones": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.webtoonDisableZoomOut": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.webtoonDoubleTapZoomEnabled": "011000000000000000000000000000000000000000000000000000000000000",
+    "reader.webtoonSidePadding": "000000000000000000000000100010011111111111111100000000000000000",
+    "reader.zoomStartPosition": "000000000000000000000000100010010000000000000000000000000000000",
+    "reader_keys": "000000000000000000000000000000000000000000000000000000000000000",
+    "remote_upscale": "000000000000000000000000000000000000000000000000000000000000000",
+    "smooth_page_transition": "011000000000000000000000000000000000000000000000000000000000000",
+    "sni_fragmentation": "011000000000000000000000000000000000000000000000000000000000000",
+    "sync_interval": "000000000000000100000000000000000000000000000000000000000000000",
+    "textColorA": "000000000000000000000000000000000000000000000000000000000000000",
+    "textColorB": "000000000000000000000000000000000000000000000000000000000000000",
+    "textColorG": "000000000000000000000000000000000000000000000000000000000000000",
+    "textColorR": "000000000000000000000000000000000000000000000000000000000000000",
+    "upscale_options": "000000000000000000000000000000000000000000000000000000000000000",
+    "useBold": "000000000000000000000000000000000000000000000000000000000000000",
+    "useItalic": "000000000000000000000000000000000000000000000000000000000000000",
+    "video_enhance": "000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "urls": [
+    {
+      "normalized": "123",
+      "raw": "123",
+      "valid": true
+    },
+    {
+      "normalized": "/manga/a?x=1\u0026y=2",
+      "raw": "/manga/a?x=1\u0026y=2#part",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com/a?x=1\u0026y=2",
+      "raw": "HTTPS://EXAMPLE.COM:443/a?x=1\u0026y=2#part",
+      "valid": true
+    },
+    {
+      "normalized": "http://example.com",
+      "raw": "http://EXAMPLE.COM:80",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com",
+      "raw": "https://example.com",
+      "valid": true
+    },
+    {
+      "normalized": "/a/../b",
+      "raw": "/a/../b",
+      "valid": true
+    },
+    {
+      "normalized": "/%ED%95%9C%EA%B8%80",
+      "raw": "/한글",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com/%ED%95%9C%EA%B8%80",
+      "raw": "https://example.com/한글",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "//example.com/a",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "https://u:p@example.com/a",
+      "valid": false
+    },
+    {
+      "normalized": "https://[::1]/a",
+      "raw": "https://[::1]:443/a",
+      "valid": true
+    },
+    {
+      "normalized": "http://example.com/a%2Fb",
+      "raw": "http://example.com/a%2Fb",
+      "valid": true
+    },
+    {
+      "normalized": "/a%2fb",
+      "raw": "/a%2fb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?",
+      "raw": "/a?",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "https://example.com/%zz",
+      "valid": false
+    },
+    {
+      "normalized": "https://example.com/a%20b",
+      "raw": "https://example.com/a b",
+      "valid": true
+    },
+    {
+      "normalized": "/a%5Cb",
+      "raw": "/a\\b",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "file:///a",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "https://example.com/a\n",
+      "valid": false
+    },
+    {
+      "normalized": "https://example.com:080/a",
+      "raw": "https://EXAMPLE.COM:080/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com:99999/a",
+      "raw": "https://EXAMPLE.COM:99999/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://127.1/a",
+      "raw": "https://127.1/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://0127.0.0.1/a",
+      "raw": "https://0127.0.0.1/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://%ED%95%9C%EA%B8%80.example/a",
+      "raw": "https://한글.example/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://a_b.example/a",
+      "raw": "https://a_b.example/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com/a",
+      "raw": "https://example.com:/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://[::1]:00443/a",
+      "raw": "https://[::1]:00443/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://[fe80::1%25en0]/a",
+      "raw": "https://[fe80::1%25en0]/a",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com%25x/a",
+      "raw": "https://example.com%25x/a",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "https://example.com%41/a",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "https://a b/a",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "https://[not-ip]/a",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0001b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0001",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0001",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0002b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0002",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0002",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0003b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0003",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0003",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0004b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0004",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0004",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0005b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0005",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0005",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0006b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0006",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0006",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0007b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0007",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0007",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\bb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\b",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\b",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\tb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\t",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\t",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\nb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\n",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a#\n",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u000bb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u000b",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u000b",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\fb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\f",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\f",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\rb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\r",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a#\r",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u000eb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u000e",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u000e",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u000fb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u000f",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u000f",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0010b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0010",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0010",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0011b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0011",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0011",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0012b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0012",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0012",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0013b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0013",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0013",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0014b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0014",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0014",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0015b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0015",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0015",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0016b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0016",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0016",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0017b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0017",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0017",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0018b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0018",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0018",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u0019b",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u0019",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0019",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001ab",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001a",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001a",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001bb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001b",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001b",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001cb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001c",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001c",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001db",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001d",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001d",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001eb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001e",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001e",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a\u001fb",
+      "valid": false
+    },
+    {
+      "normalized": "",
+      "raw": "/a?q=\u001f",
+      "valid": false
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u001f",
+      "valid": true
+    },
+    {
+      "normalized": "/a%20b",
+      "raw": "/a b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q= ",
+      "raw": "/a?q= ",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a# ",
+      "valid": true
+    },
+    {
+      "normalized": "/a!b",
+      "raw": "/a!b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=!",
+      "raw": "/a?q=!",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#!",
+      "valid": true
+    },
+    {
+      "normalized": "/a%22b",
+      "raw": "/a\"b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=\"",
+      "raw": "/a?q=\"",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\"",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=",
+      "raw": "/a?q=#",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a##",
+      "valid": true
+    },
+    {
+      "normalized": "/a$b",
+      "raw": "/a$b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=$",
+      "raw": "/a?q=$",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#$",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a%b",
+      "valid": false
+    },
+    {
+      "normalized": "/a?q=%",
+      "raw": "/a?q=%",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a#%",
+      "valid": false
+    },
+    {
+      "normalized": "/a\u0026b",
+      "raw": "/a\u0026b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=\u0026",
+      "raw": "/a?q=\u0026",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u0026",
+      "valid": true
+    },
+    {
+      "normalized": "/a'b",
+      "raw": "/a'b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q='",
+      "raw": "/a?q='",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#'",
+      "valid": true
+    },
+    {
+      "normalized": "/a(b",
+      "raw": "/a(b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=(",
+      "raw": "/a?q=(",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#(",
+      "valid": true
+    },
+    {
+      "normalized": "/a)b",
+      "raw": "/a)b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=)",
+      "raw": "/a?q=)",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#)",
+      "valid": true
+    },
+    {
+      "normalized": "/a*b",
+      "raw": "/a*b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=*",
+      "raw": "/a?q=*",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#*",
+      "valid": true
+    },
+    {
+      "normalized": "/a+b",
+      "raw": "/a+b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=+",
+      "raw": "/a?q=+",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#+",
+      "valid": true
+    },
+    {
+      "normalized": "/a,b",
+      "raw": "/a,b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=,",
+      "raw": "/a?q=,",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#,",
+      "valid": true
+    },
+    {
+      "normalized": "/a-b",
+      "raw": "/a-b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=-",
+      "raw": "/a?q=-",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#-",
+      "valid": true
+    },
+    {
+      "normalized": "/a.b",
+      "raw": "/a.b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=.",
+      "raw": "/a?q=.",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#.",
+      "valid": true
+    },
+    {
+      "normalized": "/a/b",
+      "raw": "/a/b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=/",
+      "raw": "/a?q=/",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#/",
+      "valid": true
+    },
+    {
+      "normalized": "/a0b",
+      "raw": "/a0b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=0",
+      "raw": "/a?q=0",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#0",
+      "valid": true
+    },
+    {
+      "normalized": "/a1b",
+      "raw": "/a1b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=1",
+      "raw": "/a?q=1",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#1",
+      "valid": true
+    },
+    {
+      "normalized": "/a2b",
+      "raw": "/a2b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=2",
+      "raw": "/a?q=2",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#2",
+      "valid": true
+    },
+    {
+      "normalized": "/a3b",
+      "raw": "/a3b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=3",
+      "raw": "/a?q=3",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#3",
+      "valid": true
+    },
+    {
+      "normalized": "/a4b",
+      "raw": "/a4b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=4",
+      "raw": "/a?q=4",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#4",
+      "valid": true
+    },
+    {
+      "normalized": "/a5b",
+      "raw": "/a5b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=5",
+      "raw": "/a?q=5",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#5",
+      "valid": true
+    },
+    {
+      "normalized": "/a6b",
+      "raw": "/a6b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=6",
+      "raw": "/a?q=6",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#6",
+      "valid": true
+    },
+    {
+      "normalized": "/a7b",
+      "raw": "/a7b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=7",
+      "raw": "/a?q=7",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#7",
+      "valid": true
+    },
+    {
+      "normalized": "/a8b",
+      "raw": "/a8b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=8",
+      "raw": "/a?q=8",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#8",
+      "valid": true
+    },
+    {
+      "normalized": "/a9b",
+      "raw": "/a9b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=9",
+      "raw": "/a?q=9",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#9",
+      "valid": true
+    },
+    {
+      "normalized": "/a:b",
+      "raw": "/a:b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=:",
+      "raw": "/a?q=:",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#:",
+      "valid": true
+    },
+    {
+      "normalized": "/a;b",
+      "raw": "/a;b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=;",
+      "raw": "/a?q=;",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#;",
+      "valid": true
+    },
+    {
+      "normalized": "/a%3Cb",
+      "raw": "/a\u003cb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=\u003c",
+      "raw": "/a?q=\u003c",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u003c",
+      "valid": true
+    },
+    {
+      "normalized": "/a=b",
+      "raw": "/a=b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q==",
+      "raw": "/a?q==",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#=",
+      "valid": true
+    },
+    {
+      "normalized": "/a%3Eb",
+      "raw": "/a\u003eb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=\u003e",
+      "raw": "/a?q=\u003e",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\u003e",
+      "valid": true
+    },
+    {
+      "normalized": "/a?b",
+      "raw": "/a?b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=?",
+      "raw": "/a?q=?",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#?",
+      "valid": true
+    },
+    {
+      "normalized": "/a@b",
+      "raw": "/a@b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=@",
+      "raw": "/a?q=@",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#@",
+      "valid": true
+    },
+    {
+      "normalized": "/aAb",
+      "raw": "/aAb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=A",
+      "raw": "/a?q=A",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#A",
+      "valid": true
+    },
+    {
+      "normalized": "/aBb",
+      "raw": "/aBb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=B",
+      "raw": "/a?q=B",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#B",
+      "valid": true
+    },
+    {
+      "normalized": "/aCb",
+      "raw": "/aCb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=C",
+      "raw": "/a?q=C",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#C",
+      "valid": true
+    },
+    {
+      "normalized": "/aDb",
+      "raw": "/aDb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=D",
+      "raw": "/a?q=D",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#D",
+      "valid": true
+    },
+    {
+      "normalized": "/aEb",
+      "raw": "/aEb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=E",
+      "raw": "/a?q=E",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#E",
+      "valid": true
+    },
+    {
+      "normalized": "/aFb",
+      "raw": "/aFb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=F",
+      "raw": "/a?q=F",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#F",
+      "valid": true
+    },
+    {
+      "normalized": "/aGb",
+      "raw": "/aGb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=G",
+      "raw": "/a?q=G",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#G",
+      "valid": true
+    },
+    {
+      "normalized": "/aHb",
+      "raw": "/aHb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=H",
+      "raw": "/a?q=H",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#H",
+      "valid": true
+    },
+    {
+      "normalized": "/aIb",
+      "raw": "/aIb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=I",
+      "raw": "/a?q=I",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#I",
+      "valid": true
+    },
+    {
+      "normalized": "/aJb",
+      "raw": "/aJb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=J",
+      "raw": "/a?q=J",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#J",
+      "valid": true
+    },
+    {
+      "normalized": "/aKb",
+      "raw": "/aKb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=K",
+      "raw": "/a?q=K",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#K",
+      "valid": true
+    },
+    {
+      "normalized": "/aLb",
+      "raw": "/aLb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=L",
+      "raw": "/a?q=L",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#L",
+      "valid": true
+    },
+    {
+      "normalized": "/aMb",
+      "raw": "/aMb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=M",
+      "raw": "/a?q=M",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#M",
+      "valid": true
+    },
+    {
+      "normalized": "/aNb",
+      "raw": "/aNb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=N",
+      "raw": "/a?q=N",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#N",
+      "valid": true
+    },
+    {
+      "normalized": "/aOb",
+      "raw": "/aOb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=O",
+      "raw": "/a?q=O",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#O",
+      "valid": true
+    },
+    {
+      "normalized": "/aPb",
+      "raw": "/aPb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=P",
+      "raw": "/a?q=P",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#P",
+      "valid": true
+    },
+    {
+      "normalized": "/aQb",
+      "raw": "/aQb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=Q",
+      "raw": "/a?q=Q",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#Q",
+      "valid": true
+    },
+    {
+      "normalized": "/aRb",
+      "raw": "/aRb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=R",
+      "raw": "/a?q=R",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#R",
+      "valid": true
+    },
+    {
+      "normalized": "/aSb",
+      "raw": "/aSb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=S",
+      "raw": "/a?q=S",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#S",
+      "valid": true
+    },
+    {
+      "normalized": "/aTb",
+      "raw": "/aTb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=T",
+      "raw": "/a?q=T",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#T",
+      "valid": true
+    },
+    {
+      "normalized": "/aUb",
+      "raw": "/aUb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=U",
+      "raw": "/a?q=U",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#U",
+      "valid": true
+    },
+    {
+      "normalized": "/aVb",
+      "raw": "/aVb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=V",
+      "raw": "/a?q=V",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#V",
+      "valid": true
+    },
+    {
+      "normalized": "/aWb",
+      "raw": "/aWb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=W",
+      "raw": "/a?q=W",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#W",
+      "valid": true
+    },
+    {
+      "normalized": "/aXb",
+      "raw": "/aXb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=X",
+      "raw": "/a?q=X",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#X",
+      "valid": true
+    },
+    {
+      "normalized": "/aYb",
+      "raw": "/aYb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=Y",
+      "raw": "/a?q=Y",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#Y",
+      "valid": true
+    },
+    {
+      "normalized": "/aZb",
+      "raw": "/aZb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=Z",
+      "raw": "/a?q=Z",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#Z",
+      "valid": true
+    },
+    {
+      "normalized": "/a[b",
+      "raw": "/a[b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=[",
+      "raw": "/a?q=[",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#[",
+      "valid": true
+    },
+    {
+      "normalized": "/a%5Cb",
+      "raw": "/a\\b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=\\",
+      "raw": "/a?q=\\",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#\\",
+      "valid": true
+    },
+    {
+      "normalized": "/a]b",
+      "raw": "/a]b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=]",
+      "raw": "/a?q=]",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#]",
+      "valid": true
+    },
+    {
+      "normalized": "/a%5Eb",
+      "raw": "/a^b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=^",
+      "raw": "/a?q=^",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#^",
+      "valid": true
+    },
+    {
+      "normalized": "/a_b",
+      "raw": "/a_b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=_",
+      "raw": "/a?q=_",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#_",
+      "valid": true
+    },
+    {
+      "normalized": "/a%60b",
+      "raw": "/a`b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=`",
+      "raw": "/a?q=`",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#`",
+      "valid": true
+    },
+    {
+      "normalized": "/aab",
+      "raw": "/aab",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=a",
+      "raw": "/a?q=a",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#a",
+      "valid": true
+    },
+    {
+      "normalized": "/abb",
+      "raw": "/abb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=b",
+      "raw": "/a?q=b",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#b",
+      "valid": true
+    },
+    {
+      "normalized": "/acb",
+      "raw": "/acb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=c",
+      "raw": "/a?q=c",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#c",
+      "valid": true
+    },
+    {
+      "normalized": "/adb",
+      "raw": "/adb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=d",
+      "raw": "/a?q=d",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#d",
+      "valid": true
+    },
+    {
+      "normalized": "/aeb",
+      "raw": "/aeb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=e",
+      "raw": "/a?q=e",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#e",
+      "valid": true
+    },
+    {
+      "normalized": "/afb",
+      "raw": "/afb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=f",
+      "raw": "/a?q=f",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#f",
+      "valid": true
+    },
+    {
+      "normalized": "/agb",
+      "raw": "/agb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=g",
+      "raw": "/a?q=g",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#g",
+      "valid": true
+    },
+    {
+      "normalized": "/ahb",
+      "raw": "/ahb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=h",
+      "raw": "/a?q=h",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#h",
+      "valid": true
+    },
+    {
+      "normalized": "/aib",
+      "raw": "/aib",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=i",
+      "raw": "/a?q=i",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#i",
+      "valid": true
+    },
+    {
+      "normalized": "/ajb",
+      "raw": "/ajb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=j",
+      "raw": "/a?q=j",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#j",
+      "valid": true
+    },
+    {
+      "normalized": "/akb",
+      "raw": "/akb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=k",
+      "raw": "/a?q=k",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#k",
+      "valid": true
+    },
+    {
+      "normalized": "/alb",
+      "raw": "/alb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=l",
+      "raw": "/a?q=l",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#l",
+      "valid": true
+    },
+    {
+      "normalized": "/amb",
+      "raw": "/amb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=m",
+      "raw": "/a?q=m",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#m",
+      "valid": true
+    },
+    {
+      "normalized": "/anb",
+      "raw": "/anb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=n",
+      "raw": "/a?q=n",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#n",
+      "valid": true
+    },
+    {
+      "normalized": "/aob",
+      "raw": "/aob",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=o",
+      "raw": "/a?q=o",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#o",
+      "valid": true
+    },
+    {
+      "normalized": "/apb",
+      "raw": "/apb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=p",
+      "raw": "/a?q=p",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#p",
+      "valid": true
+    },
+    {
+      "normalized": "/aqb",
+      "raw": "/aqb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=q",
+      "raw": "/a?q=q",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#q",
+      "valid": true
+    },
+    {
+      "normalized": "/arb",
+      "raw": "/arb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=r",
+      "raw": "/a?q=r",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#r",
+      "valid": true
+    },
+    {
+      "normalized": "/asb",
+      "raw": "/asb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=s",
+      "raw": "/a?q=s",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#s",
+      "valid": true
+    },
+    {
+      "normalized": "/atb",
+      "raw": "/atb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=t",
+      "raw": "/a?q=t",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#t",
+      "valid": true
+    },
+    {
+      "normalized": "/aub",
+      "raw": "/aub",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=u",
+      "raw": "/a?q=u",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#u",
+      "valid": true
+    },
+    {
+      "normalized": "/avb",
+      "raw": "/avb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=v",
+      "raw": "/a?q=v",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#v",
+      "valid": true
+    },
+    {
+      "normalized": "/awb",
+      "raw": "/awb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=w",
+      "raw": "/a?q=w",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#w",
+      "valid": true
+    },
+    {
+      "normalized": "/axb",
+      "raw": "/axb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=x",
+      "raw": "/a?q=x",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#x",
+      "valid": true
+    },
+    {
+      "normalized": "/ayb",
+      "raw": "/ayb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=y",
+      "raw": "/a?q=y",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#y",
+      "valid": true
+    },
+    {
+      "normalized": "/azb",
+      "raw": "/azb",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=z",
+      "raw": "/a?q=z",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#z",
+      "valid": true
+    },
+    {
+      "normalized": "/a%7Bb",
+      "raw": "/a{b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q={",
+      "raw": "/a?q={",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#{",
+      "valid": true
+    },
+    {
+      "normalized": "/a%7Cb",
+      "raw": "/a|b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=|",
+      "raw": "/a?q=|",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#|",
+      "valid": true
+    },
+    {
+      "normalized": "/a%7Db",
+      "raw": "/a}b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=}",
+      "raw": "/a?q=}",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#}",
+      "valid": true
+    },
+    {
+      "normalized": "/a~b",
+      "raw": "/a~b",
+      "valid": true
+    },
+    {
+      "normalized": "/a?q=~",
+      "raw": "/a?q=~",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#~",
+      "valid": true
+    },
+    {
+      "normalized": "",
+      "raw": "/a#%zz",
+      "valid": false
+    },
+    {
+      "normalized": "/a?x=%zz",
+      "raw": "/a?x=%zz",
+      "valid": true
+    },
+    {
+      "normalized": "/a",
+      "raw": "/a#한글",
+      "valid": true
+    },
+    {
+      "normalized": "/a%20b!",
+      "raw": "/a%20b!",
+      "valid": true
+    },
+    {
+      "normalized": "/a%21%20b",
+      "raw": "/a! b",
+      "valid": true
+    },
+    {
+      "normalized": "https://example.com/!'",
+      "raw": "https://example.com/!'",
+      "valid": true
+    }
+  ]
+}
